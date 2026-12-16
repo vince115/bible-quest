@@ -5,5 +5,6 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   // The same "@/..." import paths as tsconfig.json (tests run from the project root).
   resolve: { alias: { "@": process.cwd() } },
-  test: { testTimeout: 30_000 },
+  // Playwright's tests (e2e/*.spec.ts) are run by `pnpm e2e`.
+  test: { testTimeout: 30_000, include: ["{game,components}/**/*.test.ts"] },
 });

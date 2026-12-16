@@ -1171,7 +1171,9 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
       )}
 
       {/* Full character cards; 2 rows of 3 in campaign mode (top 3, bottom 3). */}
-      {campaign || pool.length <= 6 ? (
+      {!campaign && loaded && pool.length === 0 ? (
+        <p className="px-4 py-8 text-center text-sm text-stone-300">{t("v3.lineup.noCards")}</p>
+      ) : campaign || pool.length <= 6 ? (
         <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-6 justify-items-center max-w-4xl mx-auto px-2 sm:px-4 py-2">
           {pool.map((id) => {
             const on = copiesIn(id) > 0;
@@ -1245,7 +1247,7 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
         {/* Laid out in a wrapping grid, as in the card demo. */}
         <div className="grid w-full max-w-7xl grid-cols-[repeat(auto-fill,minmax(220px,1fr))] justify-items-center gap-x-4 gap-y-6 px-2 py-4">
           {shownPool.length === 0 && loaded && (
-            <p className="col-span-full py-8 text-sm text-stone-400">{pool.length ? t("v3.demo.noMatch") : t("v3.lineup.noCards")}</p>
+            <p className="col-span-full py-8 text-sm text-stone-400">{t("v3.demo.noMatch")}</p>
           )}
           {shownPool.map((id) => {
             const on = copiesIn(id) > 0;

@@ -27,6 +27,9 @@ function gain(collection: Partial<Record<CharacterId, number>>, card: CharacterI
   return 0;
 }
 
+/** Where the save lies in localStorage. */
+export const PROGRESS_KEY = "bible-quest-campaign";
+
 export interface Drop {
   card: CharacterId;
   stage: CampaignStageId;
@@ -105,7 +108,7 @@ export const useProgressStore = create<ProgressStore>()(
       },
     }),
     {
-      name: "bible-quest-campaign",
+      name: PROGRESS_KEY,
       storage: createJSONStorage(() => safeStorage),
       // Rehydrated after mount (see the campaign screens) so server and first client render match.
       skipHydration: true,

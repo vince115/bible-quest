@@ -1,0 +1,31 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = Number(process.env.E2E_PORT ?? 3210);
+
+// End-to-end tests play the production build, with the settings a player gets (no debug switches, art from /public).
+export default defineConfig({
+  testDir: "e2e",
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 2 : 4,
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  use: {
+    baseURL: `http://127.0.0.1:${PORT}`,
+    locale: "zh-TW",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "phone", use: { ...devices["Pixel 7"] }, testMatch: /smoke\.spec\.ts/ },
+  ],
+  webServer: {
+    command: `pnpm build && pnpm start --hostname 127.0.0.1 --port ${PORT}`,
+    url: `http://127.0.0.1:${PORT}`,
+    timeout: 240_000,
+    reuseExistingServer: false,
+    env: { NEXT_PUBLIC_ASSET_BASE: "", NEXT_PUBLIC_DEBUG_FREE_PACKS: "", NEXT_PUBLIC_FREE_PICK: "", NEXT_TELEMETRY_DISABLED: "1" },
+  },
+});
