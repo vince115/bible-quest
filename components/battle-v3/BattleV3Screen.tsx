@@ -43,6 +43,8 @@ import { CharacterCardFace, figureArea } from "@/components/cards/CharacterCardF
 import { CARD_RARITY, USED_TIERS, lookOf, type Rarity } from "@/components/cards/rarity";
 import { EnemyCardFace } from "@/components/cards/EnemyCardFace";
 import { HoloCard } from "@/components/cards/HoloCard";
+import { PictureSizeContext } from "@/components/cards/CardPicture";
+import { Nearby } from "@/components/ui/Nearby";
 import { ENERGY_ELEMENT, ScriptureCardBack, ScriptureCardFace } from "@/components/cards/ScriptureCardFace";
 import { ResultNote, ResultPanel, resultButton } from "./ResultPanel";
 import { BATTLE_STORY_KEY, StoryPanel, VIEWER_WIDTH, savedScale, savedShowStory, viewerStyle } from "@/components/cards/viewer";
@@ -699,9 +701,11 @@ function SkillFocus({
         </div>
 
         <div className="relative">
-          <HoloCard element={CHARACTER_ELEMENT[id]} rarity={CARD_RARITY[id]} figure={figureArea(id)}>
-            <CharacterCardFace id={id} />
-          </HoloCard>
+          <PictureSizeContext.Provider value="full">
+            <HoloCard element={CHARACTER_ELEMENT[id]} rarity={CARD_RARITY[id]} figure={figureArea(id)}>
+              <CharacterCardFace id={id} />
+            </HoloCard>
+          </PictureSizeContext.Provider>
           {lookOf(id).shine && <CardShine />}
           {casting && <CastBurst kind={SKILLS[casting].kind} label={t(`v2.skill.${casting}.name`)} art={SKILL_ART[casting]} />}
         </div>
@@ -1259,9 +1263,13 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
                   aria-pressed={on}
                   className={`relative w-[220px] text-left text-[10.3px] transition sm:w-[200px] sm:text-[9.35px] lg:w-[220px] lg:text-[10.3px] ${on ? "" : "opacity-45 grayscale"}`}
                 >
-                  <HoloCard element={CHARACTER_ELEMENT[id]} rarity={CARD_RARITY[id]} touchTilt={false} figure={figureArea(id)}>
-                    <CharacterCardFace id={id} />
-                  </HoloCard>
+                  <Nearby className="aspect-[63/88] w-full">
+                    <PictureSizeContext.Provider value="thumb">
+                      <HoloCard element={CHARACTER_ELEMENT[id]} rarity={CARD_RARITY[id]} touchTilt={false} figure={figureArea(id)}>
+                        <CharacterCardFace id={id} />
+                      </HoloCard>
+                    </PictureSizeContext.Provider>
+                  </Nearby>
                 </button>
                 <div className="flex gap-1.5">
                   <button
@@ -1757,9 +1765,11 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
                 className={`relative shrink-0 ${VIEWER_WIDTH}`}
                 style={viewerStyle(scale)}
               >
-                <HoloCard element={ENERGY_ELEMENT[kind]} rarity="N">
-                  <ScriptureCardFace id={cardId} />
-                </HoloCard>
+                <PictureSizeContext.Provider value="full">
+                  <HoloCard element={ENERGY_ELEMENT[kind]} rarity="N">
+                    <ScriptureCardFace id={cardId} />
+                  </HoloCard>
+                </PictureSizeContext.Provider>
                 <CardShine />
 
                 {/* Energy Amount Badge */}
@@ -1881,9 +1891,11 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
             className={`relative shrink-0 ${VIEWER_WIDTH}`}
             style={viewerStyle(scale)}
           >
-            <HoloCard element={CHARACTER_ELEMENT[viewing]} rarity={CARD_RARITY[viewing]} figure={figureArea(viewing)}>
-              <CharacterCardFace id={viewing} />
-            </HoloCard>
+            <PictureSizeContext.Provider value="full">
+              <HoloCard element={CHARACTER_ELEMENT[viewing]} rarity={CARD_RARITY[viewing]} figure={figureArea(viewing)}>
+                <CharacterCardFace id={viewing} />
+              </HoloCard>
+            </PictureSizeContext.Provider>
             <button
               onClick={() => setViewing(null)}
               aria-label={t("v3.ui.close")}
@@ -1915,9 +1927,11 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
             className={`relative shrink-0 ${VIEWER_WIDTH}`}
             style={viewerStyle(scale)}
           >
-            <HoloCard element={ENEMY_ELEMENT[viewingEnemy]} rarity={CARD_RARITY[baseEnemy(viewingEnemy)]}>
-              <EnemyCardFace id={viewingEnemy} />
-            </HoloCard>
+            <PictureSizeContext.Provider value="full">
+              <HoloCard element={ENEMY_ELEMENT[viewingEnemy]} rarity={CARD_RARITY[baseEnemy(viewingEnemy)]}>
+                <EnemyCardFace id={viewingEnemy} />
+              </HoloCard>
+            </PictureSizeContext.Provider>
             {lookOf(baseEnemy(viewingEnemy)).shine && <CardShine />}
             <div className="absolute -right-4 -top-6 z-30">
               <HpBadge hp={b.enemies[viewingEnemy].hp} max={enemyMaxHp(b, viewingEnemy)} big />

@@ -14,9 +14,9 @@ import { Foil } from "./HoloCard";
 import { CARD_RARITY, RARITY, type Rarity } from "./rarity";
 import { ElementIcon } from "./ElementIcon";
 import { RarityMark } from "./RarityMark";
+import { CardPicture } from "./CardPicture";
 import { EnergyIcon } from "./EnergyIcon";
 import { PoolModeContext } from "./PoolModeContext";
-import { asset } from "@/game/assets";
 
 export const ELEMENTS: Element[] = ["metal", "wood", "water", "fire", "earth", "light", "dark"];
 const PORTRAIT: Record<BaseCharacterId, string> = {
@@ -435,12 +435,11 @@ function ParallaxArt({ src, alt, figure }: { src: string; alt: string; figure: F
   return (
     <>
       <div className="absolute inset-0" style={{ transform: shift(0.08) }}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- static card art; no resizing needed for a demo */}
-        <img src={asset(src)} alt={alt} draggable={false} className="absolute inset-0 h-full w-full object-cover" style={frameFigure(figure)} />
+        <CardPicture src={src} alt={alt} style={frameFigure(figure)} />
       </div>
       <div aria-hidden className="absolute inset-0" style={{ transform: shift(0.004), maskImage: cut, WebkitMaskImage: cut }}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- the same art, cut down to the figure */}
-        <img src={asset(src)} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={frameFigure(figure)} />
+        {/* The same art, cut down to the figure */}
+        <CardPicture src={src} alt="" style={frameFigure(figure)} />
       </div>
     </>
   );
@@ -472,8 +471,7 @@ export function CharacterCardFace({ id: shown, ornament, rarity: printed }: { id
           {rarity === "UR" || rarity === "GR" ? (
             <ParallaxArt src={art.src} alt={t(`char.${id}.name`)} figure={art.figure} />
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element -- static card art; no resizing needed for a demo
-            <img src={asset(art.src)} alt={t(`char.${id}.name`)} draggable={false} className="absolute inset-0 h-full w-full object-cover" style={frameFigure(art.figure)} />
+            <CardPicture src={art.src} alt={t(`char.${id}.name`)} style={frameFigure(art.figure)} />
           )}
           {/* Real art gets a light foil so the illustration stays readable. */}
           {RARITY[rarity].foil > 0 && <Foil element={element} strength={0.12} />}

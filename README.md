@@ -40,6 +40,7 @@ pnpm typecheck   # 型別
 pnpm lint        # ESLint，任何警告都算失敗
 pnpm test        # 單元測試
 pnpm e2e         # Playwright 端對端測試（第一次先執行 pnpm exec playwright install chromium）
+pnpm images      # 重做輕量版圖片（dev 與 build 會自動執行；--force 全部重做）
 pnpm sim         # 平衡與抽卡模擬，只印出報表，不屬於測試
 ```
 

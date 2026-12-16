@@ -13,8 +13,9 @@ import { useT } from "@/game/locale";
 import { CharacterCardFace, figureArea } from "@/components/cards/CharacterCardFace";
 import { HoloCard } from "@/components/cards/HoloCard";
 import { CARD_RARITY, type Rarity } from "@/components/cards/rarity";
+import { PictureSizeContext } from "@/components/cards/CardPicture";
+import { picture } from "@/game/images";
 import { CARD_BACK } from "@/components/cards/ScriptureCardFace";
-import { asset } from "@/game/assets";
 import { VIEWER_WIDTH, savedScale, viewerStyle } from "@/components/cards/viewer";
 import { ICON_BUTTON, button } from "@/components/ui/buttons";
 import type { PackKind } from "@/game/v3/gacha";
@@ -258,7 +259,7 @@ export function PackReveal({ results, pack, onAgain }: { results: Pulled[]; pack
                 {/* The back: the card face down */}
                 <div className="absolute inset-0 overflow-hidden rounded-md shadow-xl [backface-visibility:hidden]">
                   {/* eslint-disable-next-line @next/next/no-img-element -- card art is a plain file */}
-                  <img src={asset(CARD_BACK)} alt="" draggable={false} className="h-full w-full select-none object-cover" />
+                  <img src={picture(CARD_BACK, "standard")} alt="" draggable={false} className="h-full w-full select-none object-cover" />
                 </div>
                 {/* The front */}
                 <div className={`absolute inset-0 rounded-md [backface-visibility:hidden] [transform:rotateY(180deg)] ${flipped ? GLOW[CARD_RARITY[current.card]] : ""}`}>
@@ -324,9 +325,11 @@ function PulledViewer({ results, start, onClose }: { results: Pulled[]; start: n
           </button>
         ))}
       <motion.div key={i} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 22 }} onClick={(e) => e.stopPropagation()} className={`relative ${VIEWER_WIDTH}`} style={viewerStyle(scale)}>
-        <HoloCard element={CHARACTER_ELEMENT[pulled.card]} rarity={CARD_RARITY[pulled.card]} effects figure={figureArea(pulled.card)}>
-          <CharacterCardFace id={pulled.card} />
-        </HoloCard>
+        <PictureSizeContext.Provider value="full">
+          <HoloCard element={CHARACTER_ELEMENT[pulled.card]} rarity={CARD_RARITY[pulled.card]} effects figure={figureArea(pulled.card)}>
+            <CharacterCardFace id={pulled.card} />
+          </HoloCard>
+        </PictureSizeContext.Provider>
         <Badge pulled={pulled} />
       </motion.div>
       <div onClick={(e) => e.stopPropagation()} className="flex items-center gap-3 text-sm text-stone-200">

@@ -12,7 +12,7 @@ export type Ornament = "dove" | "lily" | "ur" | "gr";
 const SLICE = 34;
 /** The GR frame picture is redrawn often: bump this so browsers fetch the new one instead of showing a cached copy. */
 const GR_FRAME_VERSION = 16;
-const frameSrc = (art: Ornament) => (art === "gr" ? `/cards/frame-gr.png?v=${GR_FRAME_VERSION}` : `/cards/frame-${art}.png`);
+const frameSrc = (art: Ornament) => (art === "gr" ? `/img/cards/frame-gr.webp?v=${GR_FRAME_VERSION}` : `/cards/frame-${art}.png`);
 const sliceOf = (art: Ornament) => (art === "gr" ? "250" : `${SLICE}%`);
 /** UR: all seven neon colours across the card at once; the hues then keep cycling (bq-prism). */
 const NEON = "linear-gradient(125deg, #ff2fd0 0%, #ff8a00 16%, #ffe600 32%, #2dff6a 48%, #00e5ff 64%, #6a5cff 80%, #ff2fd0 100%)";
