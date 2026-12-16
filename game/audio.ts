@@ -33,6 +33,8 @@ export const useAudioStore = create<AudioStore>()(
 // --- Background Music Manager ---
 let activeAudio: HTMLAudioElement | null = null;
 let currentSrc: string | null = null;
+/** The music of the battle on screen, also while the sound is off. */
+let battleSrc = "/audio/bgm/battle.mp3";
 let fadeTimer: ReturnType<typeof setInterval> | null = null;
 let isBattleContext = false;
 let unlockListenersAttached = false;
@@ -70,10 +72,9 @@ function fadeVolume(audio: HTMLAudioElement, target: number, durationMs = 1000, 
 
 function getAudioElement(src: string): HTMLAudioElement {
   if (!activeAudio) {
-    activeAudio = new Audio();
+    activeAudio = new Audio(asset(src));
     activeAudio.loop = true;
-    activeAudio.preload = "none"; // play() loads it: with the sound off nothing is downloaded
-    activeAudio.src = asset(src);
+    activeAudio.preload = "auto";
     currentSrc = src;
   } else if (currentSrc !== src) {
     activeAudio.src = asset(src);
@@ -115,14 +116,16 @@ function attachUnlockGesture(audio: HTMLAudioElement, targetVolume: number) {
 export function playBattleBgm(src = "/audio/bgm/battle.mp3") {
   if (typeof window === "undefined") return;
   isBattleContext = true;
+  battleSrc = src;
   const { muted, volume } = useAudioStore.getState();
-  const srcChanged = currentSrc !== src;
-  const audio = getAudioElement(src);
 
+  // With the sound off there is no audio element for it: some browsers download the music as soon as there is one.
   if (muted) {
-    audio.pause();
+    activeAudio?.pause();
     return;
   }
+  const srcChanged = currentSrc !== src;
+  const audio = getAudioElement(src);
 
   if (audio.paused || srcChanged) {
     audio.volume = 0;
@@ -141,8 +144,8 @@ export function playBattleBgm(src = "/audio/bgm/battle.mp3") {
 }
 
 export function stopBattleBgm(fadeMs = 800) {
-  if (typeof window === "undefined" || !activeAudio) return;
   isBattleContext = false;
+  if (typeof window === "undefined" || !activeAudio) return;
   const audio = activeAudio;
   fadeVolume(audio, 0, fadeMs, () => {
     if (!isBattleContext) {
@@ -175,22 +178,16 @@ if (typeof window !== "undefined") {
 
   // Sync when user toggles mute or changes volume in store
   useAudioStore.subscribe((state, prev) => {
+    if (prev.muted && !state.muted) {
+      if (isBattleContext) playBattleBgm(battleSrc);
+      return;
+    }
     if (!activeAudio) return;
 
     if (state.muted !== prev.muted) {
-      if (state.muted) {
-        fadeVolume(activeAudio, 0, 400, () => {
-          activeAudio?.pause();
-        });
-      } else if (isBattleContext) {
-        activeAudio.volume = 0;
-        activeAudio
-          .play()
-          .then(() => fadeVolume(activeAudio!, state.volume, 800))
-          .catch(() => {
-            attachUnlockGesture(activeAudio!, state.volume);
-          });
-      }
+      fadeVolume(activeAudio, 0, 400, () => {
+        activeAudio?.pause();
+      });
     } else if (state.volume !== prev.volume && !state.muted && !activeAudio.paused) {
       fadeVolume(activeAudio, state.volume, 200);
     }
