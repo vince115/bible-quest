@@ -38,6 +38,22 @@ describe("the campaign", () => {
     expect(nextStage("gerasa")).toBeNull();
   });
 
+  it("keeps a cleared stage open when the ones before it were never cleared (saves from when all stages were open)", () => {
+    const old = { goliath: 2 };
+    expect(isUnlocked("goliath", old)).toBe(true);
+    expect(isUnlocked("carmel", old)).toBe(false); // what comes after it still waits for the whole line
+    expect(isUnlocked("ark", old)).toBe(false);
+    expect(isUnlocked("eden", old)).toBe(true);
+  });
+
+  it("opens the whole line one stage at a time", () => {
+    const cleared: Record<string, number> = {};
+    CAMPAIGN_IDS.forEach((id, i) => {
+      expect(CAMPAIGN_IDS.filter((x) => isUnlocked(x, cleared))).toEqual(CAMPAIGN_IDS.slice(0, i + 1));
+      cleared[id] = 1;
+    });
+  });
+
   it("drops one of the stage's cards", () => {
     expect(dropFor("eden", () => 0)).toBe("adam");
     expect(dropFor("eden", () => 0.999)).toBe("enoch");

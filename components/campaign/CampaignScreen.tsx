@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CHARACTER_ELEMENT, ENEMY_ELEMENT, baseEnemy } from "@/game/v2/data";
 import { useT } from "@/game/locale";
-import { CAMPAIGN, TESTAMENTS, campaignBoss } from "@/game/v3/campaign";
+import { CAMPAIGN, TESTAMENTS, campaignBoss, isPlayable } from "@/game/v3/campaign";
 import { ownedCards, useProgressStore } from "@/game/v3/progress";
 import { EnemyCardFace } from "@/components/cards/EnemyCardFace";
 import { HoloCard } from "@/components/cards/HoloCard";
@@ -46,8 +46,9 @@ export function CampaignScreen() {
           const i = CAMPAIGN.indexOf(stage);
           const boss = campaignBoss(stage);
           const times = cleared[stage.id] ?? 0;
-          // 測試中：先不鎖關卡，全部開放測試遊玩
-          const status = times > 0 ? t("v3.campaign.cleared", { n: times }) : null;
+          const open = ready && isPlayable(stage.id, cleared);
+          const locked = ready && !open; // before the save is read, a stage is neither open nor marked as locked
+          const status = locked ? t("v3.campaign.locked") : times > 0 ? t("v3.campaign.cleared", { n: times }) : null;
           const body = (
             <>
               {/* Without stage art: the boss card, or a placeholder while the boss is still being built (the art itself fills the row's left side, see below) */}
@@ -72,16 +73,15 @@ export function CampaignScreen() {
                 <p className="text-sm text-stone-300">
                   {t("v3.campaign.boss")}：{t(`v3.campaign.${stage.id}.boss`)}
                 </p>
-                {status && <p className="mt-1 text-xs text-emerald-300">{status}</p>}
+                {status && <p className={`mt-1 text-xs ${locked ? "text-stone-400" : "text-emerald-300"}`}>{status}</p>}
               </div>
               {/* The call to play, in white where the picture fades into the ground. */}
-              <span className="absolute bottom-[16%] right-[calc(40%+14px)] z-10 rounded-full bg-black/50 px-4 py-1 pl-[calc(1rem+0.3em)] ring-1 ring-[#f4c850]/80 text-sm font-bold tracking-[0.3em] text-white/80 [-webkit-text-stroke:3px_rgb(0_0_0/0.8)] [paint-order:stroke_fill]">{t("v3.campaign.play")}</span>
+              {open && <span className="absolute bottom-[16%] right-[calc(40%+14px)] z-10 rounded-full bg-black/50 px-4 py-1 pl-[calc(1rem+0.3em)] ring-1 ring-[#f4c850]/80 text-sm font-bold tracking-[0.3em] text-white/80 [-webkit-text-stroke:3px_rgb(0_0_0/0.8)] [paint-order:stroke_fill]">{t("v3.campaign.play")}</span>}
             </>
           );
           const frame = (art: boolean) => `group relative isolate flex min-h-[140px] items-center gap-4 py-[26px] pl-[26px] transition ${art ? "pr-[calc(40%-20px)]" : "pr-[26px]"}`;
-          return (
-            <li key={stage.id}>
-              <Link href={`/campaign/${stage.id}`} className={frame(!!stage.art)}>
+          const row = (
+            <>
                 {/* The black ground stays inside the frame's line (so it never shows past the scrolled corners). It is darkest behind the
                     text on the left and clears towards the picture on the right, so the scene melts into it. */}
                 <span
@@ -102,7 +102,17 @@ export function CampaignScreen() {
                 )}
                 <OrnateFrame size={22} />
                 {body}
-              </Link>
+            </>
+          );
+          return (
+            <li key={stage.id}>
+              {open ? (
+                <Link href={`/campaign/${stage.id}`} className={frame(!!stage.art)}>
+                  {row}
+                </Link>
+              ) : (
+                <div className={`${frame(!!stage.art)} ${locked ? "opacity-60 grayscale" : ""}`}>{row}</div>
+              )}
             </li>
           );
         })}

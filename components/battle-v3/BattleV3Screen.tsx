@@ -35,7 +35,7 @@ import { baseCharacter, copyNumber, copyOf } from "@/game/v2/copies";
 import { MAX_LINEUP, ROW, SLOTS, arrange, boardBlockReason, boardSkillTargets, canDrawOnBoard, canMove, isDuel, leader, slotOf, type Board, type Slots } from "@/game/v3/engine";
 import { savedSpeed, useBattleV3Store } from "@/game/v3/store";
 import { COPY_LIMIT } from "@/game/v3/gacha";
-import { CAMPAIGN, CAMPAIGN_IDS, STAGE_ART, campaignStage, stageBgm, stageOfBattle, type CampaignStage, type CampaignStageId } from "@/game/v3/campaign";
+import { CAMPAIGN, STAGE_ART, campaignStage, isUnlocked, nextStage, stageBgm, stageOfBattle, type CampaignStage, type CampaignStageId } from "@/game/v3/campaign";
 import { freeModePool, ownedPool, useProgressStore } from "@/game/v3/progress";
 import { BOSSES, GUARDS, SHOOTERS, autoFoes, isStageOwn, stageFoes, stageOfBoss, type FoeSetup } from "@/game/v3/foes";
 import { safeStorage, useT } from "@/game/locale";
@@ -1350,7 +1350,9 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
   const b = board?.battle;
   const stageArt = stage?.art ?? (b ? STAGE_ART[b.stage] : undefined);
   const artFocus = stage?.artFocus ?? (b ? stageOfBattle(b.stage)?.artFocus : undefined);
-  const next = campaign ? (CAMPAIGN[CAMPAIGN_IDS.indexOf(campaign) + 1]?.id ?? null) : null;
+  // The stage after this one, when it is open (an old save may have cleared this stage without the ones before it).
+  const after = campaign ? nextStage(campaign) : null;
+  const next = useProgressStore((st) => (after && isUnlocked(after, st.cleared) ? after : null));
   const [pending, setPending] = useState<Pending | null>(null);
   /** The character whose skill view is open. */
   const [acting, setActing] = useState<CharacterId | null>(null);
