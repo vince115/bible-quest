@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/* A phone on its side: plenty of width, very little height. Comes after the width variants, so it wins over sm: and md:. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 500px));
+
+:root {
+  /* The top bar, with the notch above it. Pages size themselves from what is left under it. */
+  --bar: calc(3rem + env(safe-area-inset-top, 0px));
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --bar: calc(2.5rem + env(safe-area-inset-top, 0px));
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);

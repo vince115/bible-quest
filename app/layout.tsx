@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Permanent_Marker } from "next/font/google";
 import "./globals.css";
 
@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   title: "Bible Quest",
   description: "Scripture Card Adventure — gameplay prototype",
 };
+
+/** The page goes under the notch and the home bar; the bars and the content keep clear of them (--safe-* in globals.css). */
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

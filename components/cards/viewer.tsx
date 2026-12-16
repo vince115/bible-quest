@@ -27,7 +27,7 @@ export const savedShowStory = (key = STORY_KEY, byDefault = true) => {
 
 /** Card width in the viewer: the saved size, capped to the screen; on wide screens it leaves room for the side panel. */
 export const VIEWER_WIDTH =
-  "[--w:min(calc(var(--real)*var(--cal)),92vw,calc((100dvh-7rem)*63/88))] lg:[--w:min(calc(var(--real)*var(--cal)),calc(100vw-32rem),calc((100dvh-7rem)*63/88))]";
+  "[--w:min(calc(var(--real)*var(--cal)),92vw,calc((100dvh-7rem)*63/88))] lg:[--w:min(calc(var(--real)*var(--cal)),calc(100vw-32rem),calc((100dvh-7rem)*63/88))] short:[--w:min(40vw,calc((100dvh-var(--bar)-3rem)*63/88))]";
 export const viewerStyle = (scale: number) =>
   ({ "--real": REAL_SIZE, "--cal": scale, width: "var(--w)", fontSize: "calc(var(--w) * 0.0467)" }) as React.CSSProperties;
 
