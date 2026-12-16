@@ -6,14 +6,13 @@ import { test } from "vitest";
 import { CARDS_V2, DECK_V2, CHARACTER_SKILLS, ENEMY_HP, MAX_HP, SKILLS, personOf, tableKind } from "@/game/v2/data";
 import { isAlive } from "@/game/v2/engine";
 import type { BaseCharacterId, CardId, CharacterId, EnemyId, StageId } from "@/game/v2/types";
-import { nextBoardAutoAction } from "@/game/v3/auto";
 import { CAMPAIGN } from "@/game/v3/campaign";
-import { basicAttackOnBoard, castOnBoard, createBoard, drawOnBoard, moveTo, nextRoundBoard, playCardOnBoard, resolveBoard, startNextBoardTurn, type Board } from "@/game/v3/engine";
+import { createBoard, nextRoundBoard, type Board } from "@/game/v3/engine";
+import { STEP, TURN, at, mean, one, pct, play, rng } from "./simulate";
 
 const RUNS = Number(process.env.RUNS ?? 1000);
 const SEED = Number(process.env.SEED ?? 1);
 const STAGES = process.env.STAGES?.split(",");
-const MAX_TURNS = 60;
 for (const change of process.env.HP?.split(",") ?? []) {
   const [enemy, hp] = change.split("=");
   ENEMY_HP[enemy as EnemyId] = Number(hp);
@@ -24,45 +23,8 @@ if (process.env.DECK) DECK_V2.splice(0, DECK_V2.length, ...process.env.DECK.spli
   if (!(card in CARDS_V2)) throw new Error(`No such card: ${card}`);
   return Array<CardId>(Number(copies)).fill(card as CardId);
 }));
-// Auto battle at 1x (game/v3/store.ts): 1.5 s after every play, 2.2 s for the enemy, 1.5 s before the next turn's first play.
-const STEP = 1.5;
-const TURN = 3.7;
-
-function rng(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function play(start: Board, random: () => number) {
-  let b = start;
-  let plays = 0;
-  for (let guard = 0; guard < 5000 && b.battle.result === "ongoing" && b.battle.turn <= MAX_TURNS; guard++) {
-    const a = nextBoardAutoAction(b);
-    if (a.type === "end") {
-      b = resolveBoard(b, random);
-      if (b.battle.result === "ongoing") b = startNextBoardTurn(b, random);
-      continue;
-    }
-    plays++;
-    b =
-      a.type === "draw" ? drawOnBoard(b)
-      : a.type === "play" ? playCardOnBoard(b, a.uid, a.target)
-      : a.type === "move" ? moveTo(b, a.id, a.to)
-      : a.type === "basic" ? basicAttackOnBoard(b, a.who, a.target)
-      : castOnBoard(b, a.skill, a.target, random);
-  }
-  return { board: b, plays };
-}
-
 interface Tally { entered: number; won: number; stalled: number; turns: number[]; seconds: number[]; hpLeft: number[]; fallen: number[] }
 const tally = (): Tally => ({ entered: 0, won: 0, stalled: 0, turns: [], seconds: [], hpLeft: [], fallen: [] });
-const mean = (l: number[]) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : NaN);
-const at = (l: number[], q: number) => [...l].sort((a, b) => a - b)[Math.min(l.length - 1, Math.floor(q * l.length))];
 
 function record(t: Tally, b: Board, plays: number) {
   const s = b.battle;
@@ -94,8 +56,6 @@ function shuffled<T>(list: T[], random: () => number): T[] {
   return l;
 }
 
-const pct = (n: number) => (Number.isNaN(n) ? "–" : `${Math.round(n * 100)}%`);
-const one = (n: number) => (Number.isNaN(n) ? "–" : n.toFixed(1));
 
 test("balance", () => {
   const rows: string[] = [];
