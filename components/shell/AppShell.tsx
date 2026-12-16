@@ -120,7 +120,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       className="relative flex min-h-[100dvh] flex-1 flex-col"
     >
       <PageBackground art={PAGE_ART[path] ?? DEFAULT_ART} />
-      <header className="sticky top-0 z-40 flex h-12 shrink-0 items-center gap-3 border-b border-stone-800 bg-stone-950/80 px-3 backdrop-blur">
+      <header className="sticky top-0 z-40 flex h-[var(--bar)] shrink-0 items-center gap-3 border-b border-stone-800 bg-stone-950/80 pl-[calc(0.75rem+var(--safe-l))] pr-[calc(0.75rem+var(--safe-r))] pt-[env(safe-area-inset-top,0px)] backdrop-blur">
         <button
           onClick={() => setOpen(true)}
           aria-label={t("nav.open")}
@@ -135,7 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           {collapsed ? <PanelLeftOpen size={22} aria-hidden /> : <PanelLeftClose size={22} aria-hidden />}
         </button>
-        <Link href="/" className="text-sm font-black tracking-wide text-amber-300">
+        <Link href="/" className="whitespace-nowrap text-sm font-black tracking-wide text-amber-300 max-[359px]:hidden">
           Bible Quest
         </Link>
         {here && here.href !== "/" && <span className="hidden truncate text-sm text-stone-400 sm:block">/ {t(here.label)}</span>}
@@ -150,16 +150,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <div className="relative z-10 flex min-h-0 flex-1">
-        <aside className={`sticky top-12 z-30 hidden h-[calc(100dvh-3rem)] shrink-0 overflow-y-auto border-r border-stone-800 bg-stone-950/70 backdrop-blur transition-[width] lg:block ${collapsed ? "w-16" : "w-56"}`}>
+        <aside className={`sticky top-[var(--bar)] z-30 hidden h-[calc(100dvh-var(--bar))] shrink-0 overflow-y-auto border-r border-stone-800 bg-stone-950/70 backdrop-blur transition-[width] lg:block ${collapsed ? "w-16" : "w-56"}`}>
           {menu(!collapsed)}
         </aside>
-        <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+        <div className="flex min-w-0 flex-1 flex-col pl-[var(--safe-l)] pr-[var(--safe-r)]">{children}</div>
       </div>
 
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("nav.menu")}>
           <button aria-label={t("nav.close")} onClick={() => setOpen(false)} className="absolute inset-0 bg-black/70" />
-          <div className="absolute inset-y-0 left-0 w-64 max-w-[85vw] overflow-y-auto border-r border-stone-700 bg-stone-950 shadow-2xl">
+          <div className="absolute inset-y-0 left-0 w-64 max-w-[85vw] overflow-y-auto border-r border-stone-700 bg-stone-950 pl-[var(--safe-l)] pt-[env(safe-area-inset-top,0px)] shadow-2xl">
             <div className="flex h-12 items-center justify-between border-b border-stone-800 px-3">
               <span className="text-sm font-black tracking-wide text-amber-300">Bible Quest</span>
               <button onClick={() => setOpen(false)} aria-label={t("nav.close")} className="rounded-lg p-2 text-stone-200 hover:bg-white/10">

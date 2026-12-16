@@ -21,7 +21,7 @@ export function CampaignBattle({ id }: { id: CampaignStageId }) {
   // Reached by its address (a bookmark, a shared link) before its turn.
   if (!open)
     return (
-      <main className="flex min-h-[calc(100dvh-3rem)] flex-1 flex-col items-center justify-center gap-4 px-4 py-8 text-center">
+      <main className="flex min-h-[calc(100dvh-var(--bar))] flex-1 flex-col items-center justify-center gap-4 px-4 py-8 text-center">
         <h1 className="text-2xl font-bold sm:text-3xl">{t(`v3.campaign.${id}.name`)}</h1>
         <p className="text-sm text-stone-300">{t("v3.campaign.locked")}</p>
         <Link href="/campaign" className={button("primary")}>

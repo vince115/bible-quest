@@ -6,6 +6,7 @@
 // into an action bar, so the whole board fits on one screen.
 import { motion, useDragControls, useMotionValue } from "framer-motion";
 import Link from "next/link";
+import { LogOut, ScrollText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   CARDS_V2,
@@ -74,12 +75,17 @@ const ENERGY_RING: Record<EnergyKind, string> = {
  * Every card uses the TCG ratio 63:88. Layout B: the enemy's back row, the enemy's front row, the table (deck and hand), our front row and our back row stand
  * one above the other, so every card is sized from the height: five rows must fit without scrolling on a desktop.
  */
-const ROW_CARD = "w-[min(6.5rem,calc((100vw-2.5rem)/3.4),calc((100dvh-12rem)/6.6))] lg:w-[min(9rem,calc((100dvh-10rem)/7))]";
+// A phone on its side has the two formations next to each other with the table between them: two rows of height, six cards
+// and the table (10.5rem) and the buttons (6.5rem) of width.
+const ROW_CARD = "w-[min(6.5rem,calc((100vw-2.5rem)/3.4),calc((100dvh-12rem)/6.6))] lg:w-[min(9rem,calc((100dvh-10rem)/7))] short:w-[min(5.5rem,calc((100vw-var(--safe-l)-var(--safe-r)-25rem)/6),calc((100dvh-var(--bar)-6rem)*63/176))]";
 
 const CARD_WIDTH = { large: ROW_CARD, small: ROW_CARD };
 const CHAR_WIDTH = CARD_WIDTH;
 
 const CARD_RATIO = "aspect-[63/88]";
+
+/** A card opened in battle: on a phone it leaves room under it, so what can be done with it shows without scrolling. */
+const BATTLE_VIEWER = `${VIEWER_WIDTH} max-sm:[--w:min(92vw,calc((100dvh-var(--bar)-21rem)*63/88))]`;
 
 
 /** What an enemy action does, as a short tag: damage against the current front line (or its prey), or the effect. */
@@ -97,11 +103,11 @@ function actionTag(t: T, b: BattleState, intent: Intent, front: CharacterId): st
 }
 
 /** An enemy skill like a TCG attack row: name on the left, damage (or effect) on the right. */
-function AttackRow({ label, name, tag, dim }: { label?: string; name: string; tag: string; dim?: boolean }) {
+function AttackRow({ label, name, tag, dim }: { label?: string; name: React.ReactNode; tag: string; dim?: boolean }) {
   return (
-    <div className={`rounded-md bg-black/40 px-1.5 py-1 sm:px-2 ${dim ? "opacity-70" : ""}`}>
+    <div className={`rounded-md bg-black/40 px-1.5 py-1 sm:px-2 short:px-1 ${dim ? "opacity-70" : ""}`}>
       {label && <div className="hidden text-[9px] uppercase tracking-widest text-red-300/70 sm:block">{label}</div>}
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex items-baseline justify-between gap-2 max-sm:gap-1 short:gap-1">
         <span className="truncate text-[11px] font-semibold text-red-100 sm:text-xs">{name}</span>
         <span className="shrink-0 text-xs font-black text-red-50 sm:text-sm">{tag}</span>
       </div>
@@ -216,13 +222,13 @@ function EnemyCard({
       {/* A reinforcement's strike, under its card */}
       {inFront && alive && b.aideTargets?.[id] && (
         <div className="mt-1">
-          <AttackRow name={`⚔ ${t(`char.${b.aideTargets[id]}.name`)}`} tag={String(enemyDamage(id, b.aideTargets[id]!, R.aideDamage, b.pools))} />
+          <AttackRow name={<><span className="max-sm:hidden short:hidden">⚔ </span>{t(`char.${b.aideTargets[id]}.name`)}</>} tag={String(enemyDamage(id, b.aideTargets[id]!, R.aideDamage, b.pools))} />
         </div>
       )}
       </div>
       {/* What this enemy will do, beside the card */}
       {alive && !inFront && (
-        <div className="grid w-[9.5rem] gap-1 sm:w-[11rem]">
+        <div className="hidden gap-1 sm:grid sm:w-[11rem] short:hidden">
           {isBoss &&
             (g.stunned ? (
               <div className="rounded-md bg-black/50 px-2 py-1 text-[11px] font-semibold text-sky-200 sm:text-xs">{t("v2.ui.intentStunned")}</div>
@@ -230,7 +236,7 @@ function EnemyCard({
               <IntentRow label={t("v3.ui.nextAction")} intent={b.intents[0]} front={front} t={t} b={b} />
             ))}
           {isBoss && (
-            <div className="hidden sm:block">
+            <div>
               <IntentRow label={t("v3.ui.then")} intent={b.intents[1]} front={front} t={t} dim b={b} />
             </div>
           )}
@@ -238,6 +244,29 @@ function EnemyCard({
             <AttackRow name={`${t(id === "archer" ? "v3.action.arrow" : "v3.action.strike")} → ${t(`char.${b.archerTarget}.name`)}`} tag={String(enemyDamage(id, b.archerTarget, SHOOTER_DAMAGE[id] ?? 0, b.pools))} />
           )}
         </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * What the enemy's back row will do next, on a phone: there is no room beside the cards, so it is a strip that stays in
+ * sight at the top while the board scrolls (and above the hand when the phone is on its side).
+ */
+function EnemyPlans({ b, front, t, className }: { b: BattleState; front: CharacterId; t: T; className: string }) {
+  const boss = bossOf(b);
+  const shooter = shooterOf(b);
+  const strikes = shooter && enemyAlive(b, shooter) && b.archerTarget;
+  return (
+    <div role="status" aria-label={t("v3.ui.nextAction")} className={`gap-1 ${className}`}>
+      {enemyAlive(b, boss) &&
+        (b.goliath.stunned ? (
+          <div className="rounded-md bg-black/50 px-2 py-1 text-[11px] font-semibold text-sky-200">{t("v2.ui.intentStunned")}</div>
+        ) : (
+          <IntentRow label={t("v3.ui.nextAction")} intent={b.intents[0]} front={front} t={t} b={b} />
+        ))}
+      {strikes && (
+        <AttackRow name={`${t(shooter === "archer" ? "v3.action.arrow" : "v3.action.strike")} → ${t(`char.${b.archerTarget}.name`)}`} tag={String(enemyDamage(shooter, b.archerTarget!, SHOOTER_DAMAGE[shooter] ?? 0, b.pools))} />
       )}
     </div>
   );
@@ -268,10 +297,11 @@ function TableDeck({
   const b = board.battle;
   const canDraw = !disabled && canDrawOnBoard(board);
   return (
-    <div className="flex items-end justify-center gap-4">
+    // On its side a phone shows the hand and the deck as two rows of three, every card whole and easy to tap.
+    <div className="flex items-end justify-center gap-4 short:grid short:grid-cols-[repeat(3,3.2rem)] short:grid-rows-[repeat(2,minmax(4.5rem,auto))] short:items-start short:gap-x-1 short:gap-y-1.5">
       {/* The hand, fanned out to the left of the deck: the first card drawn lies next to it, each new one further left */}
       {/* Room for five cards is kept from the start, so the deck stays put on the right as cards are drawn */}
-      <div className="flex min-h-[5.9rem] min-w-[15.5rem] flex-row-reverse items-end justify-start pr-2 sm:min-h-[6.7rem] sm:min-w-[17.5rem]">
+      <div className="flex min-h-[5.9rem] min-w-[15.5rem] flex-row-reverse items-end justify-start pr-2 max-[359px]:min-w-[12.5rem] sm:min-h-[6.7rem] sm:min-w-[17.5rem] short:contents">
         {b.hand.map((inst, i) => {
           const tilt = ((b.hand.length - 1) / 2 - i) * 5;
           return (
@@ -282,8 +312,8 @@ function TableDeck({
                 onInspect({ uid: inst.uid, card: inst.card });
               }}
               title={t("v3.ui.viewCard")}
-              className={`relative -mr-6 w-[4.2rem] ${CARD_RATIO} origin-bottom rounded-xs shadow-xl transition [container-type:inline-size] first:mr-0 hover:z-20 hover:-translate-y-3 hover:scale-125 sm:-mr-7 sm:w-[4.8rem]`}
-              style={{ transform: `rotate(${tilt}deg)` }}
+              className={`relative -mr-6 w-[4.2rem] max-[359px]:w-[3.6rem] ${CARD_RATIO} origin-bottom rounded-xs shadow-xl transition [container-type:inline-size] first:mr-0 [transform:rotate(var(--tilt))] hover:z-20 hover:-translate-y-3 hover:scale-125 sm:-mr-7 sm:w-[4.8rem] short:mr-0 short:w-full short:[transform:none]`}
+              style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}
             >
               <span className="absolute inset-0 overflow-hidden rounded-xs" style={{ fontSize: "4.67cqw" }}>
                 <ScriptureCardFace id={inst.card} />
@@ -293,7 +323,7 @@ function TableDeck({
         })}
       </div>
       {/* The deck, on the right: as thick as the cards left in it */}
-      <div className="flex flex-col items-center gap-1">
+      <div className="flex flex-col items-center gap-1 short:col-start-3 short:row-start-2">
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -302,7 +332,7 @@ function TableDeck({
           disabled={!canDraw}
           title={canDraw ? t("v3.deck.tapToDraw") : board.draws > 0 ? t("v3.deck.full") : t("v3.deck.done")}
           aria-label={t("v3.deck.title")}
-          className={`relative w-[4.2rem] ${CARD_RATIO} sm:w-[4.8rem] ${canDraw ? "cursor-pointer" : "cursor-default opacity-70"}`}
+          className={`relative w-[4.2rem] max-[359px]:w-[3.6rem] ${CARD_RATIO} sm:w-[4.8rem] short:w-full ${canDraw ? "cursor-pointer" : "cursor-default opacity-70"}`}
         >
           {Array.from({ length: deckLayers(b.deck.length) }, (_, i) => deckLayers(b.deck.length) - 1 - i).map((k) => (
             <span
@@ -317,7 +347,7 @@ function TableDeck({
           <span className="absolute -bottom-1 -right-2 z-10 rounded-full border border-white/60 bg-black/80 px-1.5 text-[10px] font-black text-amber-200">{b.deck.length}</span>
         </button>
         {/* Kept clear of, and above, the hit points of the card below, which stick out of its top edge */}
-        <span className="relative z-30 flex items-center gap-1 sm:mb-3">
+        <span className="relative z-30 flex items-center gap-1 sm:mb-3 short:mb-0">
           {Array.from({ length: Math.max(0, board.draws) }, (_, i) => (
             <span key={i} className="h-1.5 w-1.5 rounded-full bg-amber-300 shadow-[0_0_4px] shadow-amber-300" />
           ))}
@@ -327,7 +357,7 @@ function TableDeck({
                 e.stopPropagation();
                 onDrawAll();
               }}
-              className="ml-1 rounded-full bg-[#d4b35f]/15 px-1.5 text-[10px] font-bold text-[#efe2bd] transition hover:bg-[#d4b35f]/25"
+              className="ml-1 whitespace-nowrap rounded-full bg-[#d4b35f]/15 px-1.5 text-[10px] font-bold text-[#efe2bd] transition hover:bg-[#d4b35f]/25 pointer-coarse:relative pointer-coarse:px-2.5 pointer-coarse:py-1 pointer-coarse:text-xs pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-2.5"
             >
               {t("v3.deck.drawFill")}
             </button>
@@ -357,13 +387,13 @@ function FormationLane({ label, tone, children }: { label: string; tone: "front"
         }`}
       />
       <span
-        className={`absolute left-1 top-1/2 -translate-y-1/2 rounded-full px-2 py-0.5 text-[10px] font-black tracking-widest [writing-mode:vertical-rl] sm:left-3 sm:text-xs ${
+        className={`absolute left-1 top-1/2 -translate-y-1/2 rounded-full px-2 py-0.5 text-[10px] font-black tracking-widest whitespace-nowrap [writing-mode:vertical-rl] sm:left-3 sm:text-xs short:left-0 short:px-0 short:py-1.5 short:text-[10px] ${
           tone === "front" ? "bg-red-700/80 text-white" : tone === "enemy" ? "bg-stone-800/90 text-stone-200" : "bg-slate-600/80 text-slate-100"
         }`}
       >
         {label}
       </span>
-      <div className="relative flex items-start justify-center gap-2 sm:gap-4">{children}</div>
+      <div className="relative flex items-start justify-center gap-2 sm:gap-4 short:gap-2 short:pl-7">{children}</div>
     </div>
   );
 }
@@ -439,15 +469,15 @@ function PoolBars({ b, id, t }: { b: BattleState; id: CharacterId; t: T }) {
       ...cards.blue.map((v) => ({ kind: "faith" as const, v })),
     ];
     return (
-      <div className="pointer-events-none relative z-20 -mt-[26px] flex w-full items-end justify-between gap-1 px-0.5" title={t("v3.pool.table.desc")}>
-        <div className="flex min-h-11 items-end pl-1">
+      <div className="pointer-events-none relative z-20 -mt-[22px] flex w-full sm:-mt-[26px] short:-mt-[22px] items-end justify-between gap-1 px-0.5" title={t("v3.pool.table.desc")}>
+        <div className="flex min-h-8 items-end pl-1 sm:min-h-11 short:min-h-8">
           {tiles.map((c, i) => (
             <span
               key={i}
-              className="-ml-1.5 flex h-11 w-8 shrink-0 items-center justify-center rounded-[3px] border border-white/80 shadow-[0_2px_4px_rgb(0_0_0/0.55)] first:ml-0"
+              className="-ml-2 flex h-8 w-6 shrink-0 sm:-ml-1.5 sm:h-11 sm:w-8 short:-ml-2 short:h-8 short:w-6 items-center justify-center rounded-[3px] border border-white/80 shadow-[0_2px_4px_rgb(0_0_0/0.55)] first:ml-0"
               style={{ background: ENERGY_DISC[c.kind], zIndex: i, transform: `rotate(${(i - (tiles.length - 1) / 2) * 3}deg)` }}
             >
-              <span className="self-center text-xl font-black leading-none text-white [-webkit-text-stroke:2.5px_rgb(0_0_0/0.5)] [paint-order:stroke_fill]">{c.v}</span>
+              <span className="self-center text-base font-black leading-none text-white sm:text-xl short:text-base [-webkit-text-stroke:2.5px_rgb(0_0_0/0.5)] [paint-order:stroke_fill]">{c.v}</span>
             </span>
           ))}
         </div>
@@ -675,16 +705,16 @@ function SkillFocus({
         e.stopPropagation();
         onClose();
       }}
-      className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto bg-black/85 p-4 pt-12"
+      className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto bg-black/85 p-4 pt-12 max-sm:pt-[calc(var(--bar)+1.75rem)] short:pb-3 short:pt-[calc(var(--bar)+1.75rem)]"
     >
-      <div ref={area} className="my-auto flex max-w-full flex-col items-center gap-4 lg:flex-row lg:items-stretch">
+      <div ref={area} className="my-auto flex max-w-full flex-col items-center gap-4 lg:flex-row lg:items-stretch short:flex-row short:items-center">
       {/* The card rises from the table to a close-up */}
       <motion.div
         initial={{ scale: 0.55, y: 60, opacity: 0 }}
         animate={{ scale: 1, y: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 22 }}
         onClick={(e) => e.stopPropagation()}
-        className={`relative shrink-0 ${VIEWER_WIDTH}`}
+        className={`relative shrink-0 ${BATTLE_VIEWER}`}
         style={viewerStyle(scale)}
       >
         {/* Advantage against the enemies on the field */}
@@ -720,7 +750,7 @@ function SkillFocus({
       </motion.div>
 
       {/* Side panel: the story, then the skills (skills first on phones, so they stay near the card) */}
-      <div onClick={(e) => e.stopPropagation()} className="flex w-full max-w-md flex-col items-stretch gap-3 lg:w-80 lg:justify-center">
+      <div onClick={(e) => e.stopPropagation()} className="flex w-full max-w-md flex-col items-stretch gap-3 lg:w-80 lg:justify-center short:w-80">
         <div className="order-last lg:order-none">{showStory && <StoryPanel id={id} />}</div>
         <motion.div
           drag
@@ -1082,7 +1112,7 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
   return (
     <div
       onPointerMove={onPointerMove}
-      className="relative flex min-h-[calc(100dvh-3rem)] flex-1 flex-col items-center justify-center gap-3 bg-stone-950 py-4 sm:gap-4 sm:py-6 overflow-hidden"
+      className="relative flex min-h-[calc(100dvh-var(--bar))] flex-1 flex-col items-center justify-center gap-3 bg-stone-950 py-4 sm:gap-4 sm:py-6 overflow-hidden"
     >
       {/* ===== 背景 4 層架構 ===== */}
       {/* [底層 1] 放大關卡專屬場景照片（每關不同背景照片） */}
@@ -1511,7 +1541,7 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
         setPending(null); // a tap on the empty table gives up choosing a target
         setMoving(null);
       }}
-      className="relative flex min-h-[calc(100dvh-3rem)] flex-1 flex-col overflow-x-hidden bg-stone-950 sm:flex-row"
+      className="relative flex min-h-[calc(100dvh-var(--bar))] flex-1 flex-col overflow-x-clip bg-stone-950 sm:flex-row short:flex-row"
     >
       {/* ===== 背景 4 層架構 ===== */}
       {/* [底層 1] 放大關卡專屬場景照片（每關不同背景照片） */}
@@ -1553,10 +1583,12 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
       <div className="pointer-events-none absolute inset-0 z-0 bq-glowing-dots-dense" />
 
       {/* ---------- Board: enemies, message, our characters (and the hand on phones) ---------- */}
-      <main className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-1 py-2">
+      {/* On a phone on its side: our formation on the left, the table in the middle, the enemy on the right. */}
+      <main className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-1 py-2 short:flex-row-reverse short:items-center short:justify-between short:gap-0 short:py-1">
+        <EnemyPlans b={b} front={leader(board)} t={t} className="sticky top-[var(--bar)] z-30 -mt-2 grid auto-cols-fr grid-flow-col bg-stone-950/85 px-2 py-1 sm:hidden short:hidden" />
 
         {/* The enemy's formation: its back row (the boss, and the shooter) above, its front row (the guard) below */}
-        <section className="relative flex flex-col items-center gap-1 px-2 pt-3 sm:px-4">
+        <section className="relative flex flex-col items-center gap-1 px-2 pt-3 sm:px-4 short:gap-5 short:px-1.5">
           {inRounds && (
             <div className="absolute left-2 top-1 z-10 rounded-full bg-black/50 px-3 py-0.5 text-xs font-bold text-[#f2d27a]">
               {t(`v3.round.${inRounds.id}.${b.stage === inRounds.before ? "first" : inHell ? "hell" : "second"}`)}
@@ -1578,7 +1610,8 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
         </section>
 
         {/* The table between the two sides: what is happening, the energy deck as one stack, the hand fanned beside it */}
-        <section className="flex flex-col items-center gap-1 px-3 py-1 lg:flex-row lg:justify-center lg:gap-6">
+        <section className="flex flex-col items-center gap-1 px-3 py-1 lg:flex-row lg:justify-center lg:gap-6 short:w-[10.2rem] short:shrink-0 short:px-0">
+          <EnemyPlans b={b} front={leader(board)} t={t} className="hidden w-full short:grid" />
           <div className="min-h-5 max-w-xl text-center text-[11px] font-semibold leading-tight text-amber-100 sm:text-sm lg:w-64 lg:text-right">
             {moving ? (
               <span className="text-emerald-200">{t("v3.ui.chooseSlot")}</span>
@@ -1607,7 +1640,7 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
         </section>
 
         {/* Our formation: the front row faces the enemy, the back row stands behind it */}
-        <section className="flex flex-col items-center gap-2 px-2 pb-2 sm:px-4">
+        <section className="flex flex-col items-center gap-2 px-2 pb-2 sm:px-4 short:px-1.5 short:pb-0 short:pt-3">
           <FormationLane label={t("v3.ui.front")} tone="front">
             {Array.from({ length: ROW }, (_, i) => place(i, "z-10"))}
           </FormationLane>
@@ -1621,10 +1654,10 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
       {/* ---------- Controls: side rail on desktop, bottom bar on phones ---------- */}
       <aside
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 flex items-center gap-2 border-t border-white/10 bg-black/40 px-2 py-2 sm:w-44 sm:flex-col sm:items-stretch sm:justify-center sm:gap-3 sm:border-l sm:border-t-0 sm:px-3"
+        className="sticky bottom-0 z-30 flex items-center gap-1.5 border-t border-white/10 bg-stone-950/95 px-2 pb-[calc(0.5rem+var(--safe-b))] pt-2 [&>button]:pointer-coarse:min-h-10 sm:static sm:z-10 sm:w-44 sm:flex-col sm:items-stretch sm:justify-center sm:gap-3 sm:border-l sm:border-t-0 sm:bg-black/40 sm:px-3 sm:py-2 short:static short:z-10 short:w-[6.5rem] short:flex-col short:items-stretch short:justify-center short:gap-2 short:border-l short:border-t-0 short:bg-black/40 short:px-2 short:pb-2"
       >
         {b.pools !== "team" ? (
-          <div className="hidden text-center text-[10px] leading-snug text-stone-400 sm:block">
+          <div className="hidden text-center text-[10px] leading-snug text-stone-400 sm:block short:hidden">
             {t(b.pools === "table" ? "v3.pool.hintTable" : "v3.pool.hint")}
             {b.pools === "table" && <div className="mt-1 font-bold text-amber-200">{t("v3.pool.attached", { n: b.attached, m: R.table.attachPerTurn })}</div>}
           </div>
@@ -1645,7 +1678,7 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
         >
           {t("v2.ui.playAll")}
         </button>
-        <div className="hidden justify-between text-[11px] text-stone-400 sm:flex">
+        <div className="hidden justify-between text-[11px] text-stone-400 sm:flex short:hidden">
           <span>
             {t("v3.ui.deck")} {b.deck.length}
           </span>
@@ -1653,14 +1686,13 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
             {t("v3.ui.discard")} {b.discard.length}
           </span>
         </div>
-        <div className="flex-1 sm:hidden" />
         <button
           onClick={() => {
             setPending(null);
             setAuto(!auto);
           }}
           disabled={b.result !== "ongoing"}
-          className={`${chip(auto, "sm")} shrink-0 sm:text-sm`}
+          className={`${chip(auto, "sm")} shrink-0 sm:text-sm short:px-1 short:text-xs`}
         >
           {auto ? t("v2.ui.autoOn") : t("v2.ui.autoOff")}
         </button>
@@ -1679,16 +1711,18 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
             endTurn();
           }}
           disabled={locked}
-          className={`${button("important")} shrink-0 sm:py-2.5 sm:text-base`}
+          className={`${button("important")} min-w-0 flex-1 sm:flex-none sm:py-2.5 sm:text-base short:flex-none short:px-2 short:text-sm`}
         >
           {resolving ? t("v2.ui.resolving") : t("v2.ui.endTurn")}
         </button>
-        <button onClick={() => setShowLog(!showLog)} className={`${button("secondary", "sm")} shrink-0`}>
-          {showLog ? t("v3.ui.hideLog") : t("v3.ui.showLog")}
+        <button onClick={() => setShowLog(!showLog)} aria-label={showLog ? t("v3.ui.hideLog") : t("v3.ui.showLog")} className={`${button("secondary", "sm")} shrink-0 short:px-1`}>
+          <ScrollText size={18} aria-hidden className="sm:hidden short:hidden" />
+          <span className="hidden sm:inline short:inline">{showLog ? t("v3.ui.hideLog") : t("v3.ui.showLog")}</span>
         </button>
         {b.result === "ongoing" && (
-          <button onClick={() => setLeaving(true)} className={`${button("secondary", "sm")} shrink-0`}>
-            {t("v3.leave.button")}
+          <button onClick={() => setLeaving(true)} aria-label={t("v3.leave.button")} className={`${button("secondary", "sm")} shrink-0 short:px-1`}>
+            <LogOut size={18} aria-hidden className="sm:hidden short:hidden" />
+            <span className="hidden sm:inline short:inline">{t("v3.leave.button")}</span>
           </button>
         )}
       </aside>
@@ -1753,16 +1787,16 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
               e.stopPropagation();
               setViewingScripture(null);
             }}
-            className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto bg-black/85 p-4 pt-12 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto bg-black/85 p-4 pt-12 backdrop-blur-sm max-sm:pt-[calc(var(--bar)+1.75rem)] short:pb-3 short:pt-[calc(var(--bar)+1.75rem)]"
           >
-            <div className="my-auto flex max-w-full flex-col items-center gap-4 lg:flex-row lg:items-center">
+            <div className="my-auto flex max-w-full flex-col items-center gap-4 lg:flex-row lg:items-center short:flex-row">
               {/* Enlarged card container with spring pop-in matching character card */}
               <motion.div
                 initial={{ scale: 0.55, y: 60, opacity: 0 }}
                 animate={{ scale: 1, y: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 260, damping: 22 }}
                 onClick={(e) => e.stopPropagation()}
-                className={`relative shrink-0 ${VIEWER_WIDTH}`}
+                className={`relative shrink-0 ${BATTLE_VIEWER}`}
                 style={viewerStyle(scale)}
               >
                 <PictureSizeContext.Provider value="full">
@@ -1801,7 +1835,7 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
               </motion.div>
 
               {/* Side action panel (比照角色卡技能面板) */}
-              <div onClick={(e) => e.stopPropagation()} className="flex w-full max-w-md flex-col items-stretch gap-2.5 lg:w-80 lg:justify-center">
+              <div onClick={(e) => e.stopPropagation()} className="flex w-full max-w-md flex-col items-stretch gap-2.5 lg:w-80 lg:justify-center short:w-80">
                 {inHand && b && b.pools !== "team" && (
                   <div className="flex flex-col gap-1.5">
                     <p className="text-center text-xs font-bold text-amber-200">{t("v3.pool.giveTo")} · {cardEffect(kind, amount, b.pools, cardId).disc ? <EnergyDisc kind={cardEffect(kind, amount, b.pools, cardId).disc!} className="mx-0.5 h-3.5 w-3.5 align-[-0.15em]" /> : cardEffect(kind, amount, b.pools, cardId).icon} {cardEffect(kind, amount, b.pools, cardId).text}{b.pools === "table" ? ` · ${t("v3.pool.attached", { n: b.attached, m: R.table.attachPerTurn })}` : ""}</p>

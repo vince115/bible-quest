@@ -398,7 +398,7 @@ export function CardDemo() {
 
   return (
     <PictureSizeContext.Provider value="thumb">
-    <main className="flex min-h-[calc(100dvh-3rem)] flex-1 flex-col items-center justify-center gap-5 px-4 py-8">
+    <main className="flex min-h-[calc(100dvh-var(--bar))] flex-1 flex-col items-center justify-center gap-5 px-4 py-8">
       <div className="text-center">
         <h1 className="text-xl font-bold">{t("v3.demo.title")}</h1>
         <p className="mt-1 text-sm text-stone-400">{t("v3.demo.hint")}</p>
