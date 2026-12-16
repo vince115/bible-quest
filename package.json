@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
+    "sim": "vitest run --config vitest.sim.config.mts",
     "paper": "vitest run --config vitest.paper.config.mts",
     "art": "vitest run --config vitest.art.config.mts"
   },
