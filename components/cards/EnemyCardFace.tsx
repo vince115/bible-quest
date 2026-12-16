@@ -6,13 +6,13 @@ import { elementMultiplier } from "@/game/v2/engine";
 import type { BaseEnemyId, EnemyId, GoliathActionId } from "@/game/v2/types";
 import { useT } from "@/game/locale";
 import { CardFrame } from "./CardFrame";
+import { CardPicture } from "./CardPicture";
 import { frameFigure, type Figure } from "./framing";
 import { ELEMENTS, THEME } from "./CharacterCardFace";
 import { ElementIcon } from "./ElementIcon";
 import { Foil } from "./HoloCard";
 import { CARD_RARITY, lookOf } from "./rarity";
 import { RarityMark } from "./RarityMark";
-import { asset } from "@/game/assets";
 
 const PORTRAIT: Record<BaseEnemyId, string> = {
   goliath: "🗿",
@@ -257,7 +257,7 @@ function Header({ id, light }: { id: BaseEnemyId; light?: boolean }) {
 /** A move's number; "60/80" is two stages (before / after the boss falls to half HP), the second in red. */
 function MoveAmount({ value, hint }: { value: string; hint: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- small icon
-  if (value === SHIELD) return <img src="/icons/shield.png" alt="" aria-hidden draggable={false} className="h-[1.5em] w-[1.5em] object-contain drop-shadow-[0_0.06em_0.1em_rgb(0_0_0/0.5)]" />;
+  if (value === SHIELD) return <img src="/img/icons/shield.webp" alt="" aria-hidden draggable={false} className="h-[1.5em] w-[1.5em] object-contain drop-shadow-[0_0.06em_0.1em_rgb(0_0_0/0.5)]" />;
   const [first, second] = value.split("/");
   if (second === undefined) return <span className="text-[1.15em] font-black">{value}</span>;
   return (
@@ -341,14 +341,7 @@ export function EnemyCardFace({ id: shown }: { id: EnemyId }) {
       <>
         <CardFrame frame={theme.frame} rarity={CARD_RARITY[id]}>
           <div className="relative h-full overflow-hidden rounded-[0.6%]">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static card art */}
-            <img
-              src={asset(art.src)}
-              alt={t(`v2.enemy.${id}.name`)}
-              draggable={false}
-              className="absolute inset-0 h-full w-full object-cover"
-              style={frameFigure(art.figure)}
-            />
+            <CardPicture src={art.src} alt={t(`v2.enemy.${id}.name`)} style={frameFigure(art.figure)} />
             {lookOf(id).foil > 0 && <Foil element={element} strength={0.12} />}
             <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/55 via-black/25 to-transparent px-[3%] pb-[8%] pt-[5%]">
               <Header id={id} light />

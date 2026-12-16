@@ -9,6 +9,7 @@ import { CHARACTER_ELEMENT } from "@/game/v2/data";
 import { useT } from "@/game/locale";
 import { playSfx } from "@/game/sfx";
 import { CharacterCardFace, figureArea } from "./CharacterCardFace";
+import { PictureSizeContext } from "./CardPicture";
 import { HoloCard } from "./HoloCard";
 
 export function GrCeremony({ id, onClose }: { id: CharacterId; onClose: () => void }) {
@@ -44,9 +45,11 @@ export function GrCeremony({ id, onClose }: { id: CharacterId; onClose: () => vo
         transition={{ delay: 1.5, duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 w-[min(62vw,calc((100dvh-14rem)*63/88),22rem)] text-[length:calc(min(62vw,calc((100dvh-14rem)*63/88),22rem)*0.0467)]"
       >
-        <HoloCard element={CHARACTER_ELEMENT[id]} rarity="GR" figure={figureArea(id)} className="w-full">
-          <CharacterCardFace id={id} />
-        </HoloCard>
+        <PictureSizeContext.Provider value="full">
+          <HoloCard element={CHARACTER_ELEMENT[id]} rarity="GR" figure={figureArea(id)} className="w-full">
+            <CharacterCardFace id={id} />
+          </HoloCard>
+        </PictureSizeContext.Provider>
       </motion.div>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 3, duration: 1 }} className="relative z-10 text-center">
         <div className="text-xs font-bold tracking-[0.5em] text-amber-200/80">GOD RATE</div>

@@ -10,6 +10,8 @@ import type { BaseEnemyId as EnemyId, CardId, CharacterId } from "@/game/v2/type
 import { safeStorage, useT } from "@/game/locale";
 import { CharacterCardFace, figureArea } from "./CharacterCardFace";
 import { EnemyCardFace } from "./EnemyCardFace";
+import { PictureSizeContext } from "./CardPicture";
+import { Nearby } from "@/components/ui/Nearby";
 import { FlipCard } from "./FlipCard";
 import { GrCeremony } from "./GrCeremony";
 import { HoloCard } from "./HoloCard";
@@ -319,9 +321,11 @@ export function CardDemo() {
       const step = pair ? 10 : Math.min(18, 40 / (order.length - 1));
       const width = pair ? 220 : 220 - step * (order.length - 1);
       const face = (card: (typeof CARDS)[number], fx: boolean) => (
-        <HoloCard element={elementOf(card)} effects={fx} rarity={CARD_RARITY[card.id]} figure={figureOf(card)} className="w-full">
-          <CardFace {...card} />
-        </HoloCard>
+        <Nearby className="aspect-[63/88] w-full">
+          <HoloCard element={elementOf(card)} effects={fx} rarity={CARD_RARITY[card.id]} figure={figureOf(card)} className="w-full">
+            <CardFace {...card} />
+          </HoloCard>
+        </Nearby>
       );
       const at = (k: number) => ({ left: step * k, bottom: step * k, width, fontSize: `${(10.3 * width) / 220}px` });
       return (
@@ -356,9 +360,11 @@ export function CardDemo() {
   const cardTile = (card: (typeof CARDS)[number]) => (
     <div key={card.id} className="flex flex-col items-center gap-2">
       <button type="button" onClick={() => setViewing(card)} aria-label={t("v3.demo.view")} className="cursor-zoom-in">
-        <HoloCard element={elementOf(card)} effects={effects} rarity={CARD_RARITY[card.id]} figure={figureOf(card)} className="w-[220px] text-[10.3px]">
-          <CardFace {...card} />
-        </HoloCard>
+        <Nearby className="aspect-[63/88] w-[220px]">
+          <HoloCard element={elementOf(card)} effects={effects} rarity={CARD_RARITY[card.id]} figure={figureOf(card)} className="w-[220px] text-[10.3px]">
+            <CardFace {...card} />
+          </HoloCard>
+        </Nearby>
       </button>
       <span className="text-sm font-black tracking-widest text-amber-200">{CARD_RARITY[card.id]}</span>
     </div>
@@ -391,6 +397,7 @@ export function CardDemo() {
   });
 
   return (
+    <PictureSizeContext.Provider value="thumb">
     <main className="flex min-h-[calc(100dvh-3rem)] flex-1 flex-col items-center justify-center gap-5 px-4 py-8">
       <div className="text-center">
         <h1 className="text-xl font-bold">{t("v3.demo.title")}</h1>
@@ -482,9 +489,11 @@ export function CardDemo() {
         <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] justify-items-center gap-x-4 gap-y-6 py-4">
           {SCRIPTURE_CARDS.map((id) => (
             <button key={id} type="button" onClick={() => setViewing({ id, scripture: true })} aria-label={t("v3.demo.view")} className="cursor-zoom-in">
-              <HoloCard element={ENERGY_ELEMENT[CARDS_V2[id].energy]} effects={effects} rarity="N" className="w-[220px] text-[10.3px]">
-                <ScriptureCardFace id={id} />
-              </HoloCard>
+              <Nearby className="aspect-[63/88] w-[220px]">
+                <HoloCard element={ENERGY_ELEMENT[CARDS_V2[id].energy]} effects={effects} rarity="N" className="w-[220px] text-[10.3px]">
+                  <ScriptureCardFace id={id} />
+                </HoloCard>
+              </Nearby>
             </button>
           ))}
         </div>
@@ -494,9 +503,11 @@ export function CardDemo() {
       <section className="w-full max-w-7xl px-2">
         <h2 className="text-center text-lg font-bold">{t("v3.demo.back")}</h2>
         <div className="flex justify-center py-4">
-          <HoloCard element="light" effects={effects} rarity="N" className="w-[220px] text-[10.3px]">
-            <ScriptureCardBack />
-          </HoloCard>
+          <Nearby className="aspect-[63/88] w-[220px]">
+            <HoloCard element="light" effects={effects} rarity="N" className="w-[220px] text-[10.3px]">
+              <ScriptureCardBack />
+            </HoloCard>
+          </Nearby>
         </div>
       </section>
 
@@ -562,11 +573,13 @@ export function CardDemo() {
             className={`${VIEWER_WIDTH} cursor-pointer`}
             style={viewerStyle(scale)}
           >
-            <FlipCard flipped={flipped} effects={effects}>
-              <HoloCard element={elementOf(viewing)} effects={effects} rarity={rarityOf(viewing)} figure={figureOf(viewing)}>
-                <CardFace {...viewing} />
-              </HoloCard>
-            </FlipCard>
+            <PictureSizeContext.Provider value="full">
+              <FlipCard flipped={flipped} effects={effects}>
+                <HoloCard element={elementOf(viewing)} effects={effects} rarity={rarityOf(viewing)} figure={figureOf(viewing)}>
+                  <CardFace {...viewing} />
+                </HoloCard>
+              </FlipCard>
+            </PictureSizeContext.Provider>
           </motion.div>
           {showStory && !viewing.scripture && <StoryPanel id={viewing.id as CharacterId | EnemyId} enemy={viewing.enemy} />}
           </div>
@@ -631,5 +644,6 @@ export function CardDemo() {
       )}
       {ceremony && <GrCeremony id={ceremony} onClose={() => setCeremony(null)} />}
     </main>
+    </PictureSizeContext.Provider>
   );
 }

@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import type { EnergyKind } from "@/game/v2/types";
 
 export const ENERGY_ICON_SRC: Record<EnergyKind, string> = {
-  faith: "/icons/energy/faith.png",
-  attack: "/icons/energy/attack.png",
-  guard: "/icons/energy/guard.png",
+  faith: "/img/icons/energy/faith.webp",
+  attack: "/img/icons/energy/attack.webp",
+  guard: "/img/icons/energy/guard.webp",
 };
 
 /**

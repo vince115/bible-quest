@@ -13,7 +13,7 @@ import { CARD_RARITY } from "@/components/cards/rarity";
 import { TIMELINE } from "@/components/cards/timeline";
 import { OrnateFrame } from "@/components/cards/viewer";
 import type { CharacterId } from "@/game/v2/types";
-import { asset } from "@/game/assets";
+import { picture } from "@/game/images";
 
 /** The picture's left end melts away in steps (eased, not a straight line), into the ground behind the text. */
 const STAGE_FADE = "linear-gradient(to left, #000 0%, #000 40%, rgb(0 0 0 / 0.82) 55%, rgb(0 0 0 / 0.55) 70%, rgb(0 0 0 / 0.25) 85%, transparent 100%)";
@@ -97,7 +97,7 @@ export function CampaignScreen() {
                     style={{ WebkitMaskImage: STAGE_FADE, maskImage: STAGE_FADE }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- stage art is a plain file in /public */}
-                    <img src={asset(stage.art)} alt="" className="h-full w-full object-cover" style={{ objectPosition: stage.artFocus }} />
+                    <img src={picture(stage.art, "standard")} alt="" loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: stage.artFocus }} />
                   </div>
                 )}
                 <OrnateFrame size={22} />

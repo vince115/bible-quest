@@ -10,6 +10,8 @@ import type { CharacterId } from "@/game/v2/types";
 import { safeStorage, useT } from "@/game/locale";
 import { useProgressStore } from "@/game/v3/progress";
 import { characterSearchText } from "@/components/cards/CardDemo";
+import { PictureSizeContext } from "@/components/cards/CardPicture";
+import { Nearby } from "@/components/ui/Nearby";
 import { FlipCard } from "@/components/cards/FlipCard";
 import { CharacterCardFace, figureArea } from "@/components/cards/CharacterCardFace";
 import { HoloCard } from "@/components/cards/HoloCard";
@@ -134,9 +136,13 @@ export function CollectionScreen() {
           return n > 0 ? (
             <div key={id} className="relative">
               <button type="button" onClick={() => setViewing(id)} aria-label={t("v3.demo.view")} className="block cursor-zoom-in text-left">
-                <HoloCard element={CHARACTER_ELEMENT[id]} rarity={CARD_RARITY[id]} effects={false} touchTilt={false} figure={figureArea(id)} className="w-[120px] text-[5.6px]">
-                  <CharacterCardFace id={id} />
-                </HoloCard>
+                <Nearby className="aspect-[63/88] w-[120px]">
+                  <PictureSizeContext.Provider value="thumb">
+                    <HoloCard element={CHARACTER_ELEMENT[id]} rarity={CARD_RARITY[id]} effects={false} touchTilt={false} figure={figureArea(id)} className="w-[120px] text-[5.6px]">
+                      <CharacterCardFace id={id} />
+                    </HoloCard>
+                  </PictureSizeContext.Provider>
+                </Nearby>
               </button>
               {n > 1 && (
                 <span className="pointer-events-none absolute -right-1 -top-1 rounded-full bg-[#d4b35f] px-1.5 text-xs font-black text-[#2b1d07] shadow">
@@ -178,11 +184,13 @@ export function CollectionScreen() {
               className={`${VIEWER_WIDTH} cursor-pointer`}
               style={viewerStyle(scale)}
             >
-              <FlipCard flipped={flipped}>
-                <HoloCard element={CHARACTER_ELEMENT[viewing]} rarity={CARD_RARITY[viewing]} figure={figureArea(viewing)}>
-                  <CharacterCardFace id={viewing} />
-                </HoloCard>
-              </FlipCard>
+              <PictureSizeContext.Provider value="full">
+                <FlipCard flipped={flipped}>
+                  <HoloCard element={CHARACTER_ELEMENT[viewing]} rarity={CARD_RARITY[viewing]} figure={figureArea(viewing)}>
+                    <CharacterCardFace id={viewing} />
+                  </HoloCard>
+                </FlipCard>
+              </PictureSizeContext.Provider>
             </motion.div>
             {showStory && <StoryPanel id={viewing} />}
           </div>
