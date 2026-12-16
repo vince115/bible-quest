@@ -5,6 +5,7 @@
 - [卡牌圖片效能](performance.md)
 - [手機與平板體驗](screens.md)
 - [瀏覽器相容性](browsers.md)
+- [Cloudflare staging 準備](cloudflare.md)
 - 本頁：安全漏洞、靜態部署、配樂、紙上原型、裝置體驗、載入速度、UI／UX 清單
 
 ## 相依套件漏洞
@@ -22,6 +23,8 @@
 ESLint 9 已停止支援，之後要另外排升級。
 
 ## 靜態匯出與 Cloudflare Workers Static Assets
+
+以下是前一階段的初步試驗，最新結果請看[Cloudflare staging 準備](cloudflare.md)。
 
 **可以，但要關掉兩個設定。** 只在本機用 `wrangler dev` 驗證，沒有部署，也沒有登入帳號。
 

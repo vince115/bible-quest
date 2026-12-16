@@ -21,8 +21,9 @@ for (const [path, heading] of [
 }
 
 test("free pick is not in a public build", async ({ page }) => {
-  const res = await page.goto("/free-pick");
-  expect(res?.status()).toBe(404);
+  // Not the page, and not the data Next.js fetches for a link to it.
+  for (const path of ["/free-pick", "/free-pick/", "/free-pick.txt", "/free-pick.html"]) expect((await page.request.get(path)).status(), path).toBe(404);
+  expect((await page.goto("/free-pick"))?.status()).toBe(404);
   await page.goto("/");
   await expect(page.locator('a[href="/free-pick"]')).toHaveCount(0);
 });
