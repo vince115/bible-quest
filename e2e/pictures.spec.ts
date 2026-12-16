@@ -13,7 +13,8 @@ function pictures(page: Page) {
 }
 const original = /^\/(cards|backs)\/.*\.jpg$/;
 
-test("the card gallery opens on less than 1 MB of pictures and loads the rest on the way down", async ({ page }) => {
+test("the card gallery opens on less than 1 MB of pictures and loads the rest on the way down", async ({ page, browserName }) => {
+  test.slow(); // it scrolls past every card
   await page.setViewportSize({ width: 1440, height: 900 });
   const seen = pictures(page);
   await page.goto("/card-demo");
@@ -22,14 +23,18 @@ test("the card gallery opens on less than 1 MB of pictures and loads the rest on
   expect(seen.reduce((n, p) => n + p.bytes, 0)).toBeLessThan(1_000_000);
 
   const first = seen.length;
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.documentElement.scrollHeight; y += 700) {
+  // WebKit on a machine without a graphics card (CI) takes seconds for a frame of this page: there, only the first screens.
+  const whole = browserName !== "webkit";
+  await page.evaluate(async (all) => {
+    const end = all ? Infinity : 5600;
+    for (let y = 0; y < Math.min(end, document.documentElement.scrollHeight); y += 700) {
       scrollTo(0, y);
-      await new Promise((done) => setTimeout(done, 80));
+      // Two drawn frames, however slow: cards that never come on screen are not loaded.
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 80))));
     }
-  });
+  }, whole);
   await page.waitForLoadState("networkidle");
-  expect(seen.length).toBeGreaterThan(first + 150);
+  expect(seen.length).toBeGreaterThan(first + (whole ? 150 : 15));
   expect(seen.filter((p) => p.status >= 400 || original.test(p.path))).toEqual([]); // every light copy exists
   // The cards that were passed are gone again: only those near the screen are kept.
   expect(await page.locator('img[src*="-thumb.webp"]').count()).toBeLessThan(40);

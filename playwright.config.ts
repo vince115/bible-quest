@@ -20,6 +20,9 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["Pixel 7"] }, testMatch: /smoke\.spec\.ts/ },
+    // WebKit is the engine of Safari, but this is not Safari: an iPhone still has to be checked by hand (docs/alpha/browsers.md).
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "iphone", use: { ...devices["iPhone 15"] }, testMatch: /(smoke|browser)\.spec\.ts/ },
   ],
   webServer: {
     command: `pnpm build && pnpm start --hostname 127.0.0.1 --port ${PORT}`,

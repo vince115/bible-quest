@@ -33,6 +33,8 @@ export const useAudioStore = create<AudioStore>()(
 // --- Background Music Manager ---
 let activeAudio: HTMLAudioElement | null = null;
 let currentSrc: string | null = null;
+/** The music of the battle on screen, also while the sound is off. */
+let battleSrc = "/audio/bgm/battle.mp3";
 let fadeTimer: ReturnType<typeof setInterval> | null = null;
 let isBattleContext = false;
 let unlockListenersAttached = false;
@@ -81,15 +83,16 @@ function getAudioElement(src: string): HTMLAudioElement {
   return activeAudio;
 }
 
-/** Attach one-time global user gesture listener if browser blocks autoplay. */
+/** What a browser takes for an act of the player: for a finger that is lifting it, not putting it down. */
+const GESTURES = ["pointerup", "touchend", "click", "keydown"] as const;
+
+/** Starts the music at the player's next act, if the browser refused to play it before one. */
 function attachUnlockGesture(audio: HTMLAudioElement, targetVolume: number) {
   if (unlockListenersAttached) return;
   unlockListenersAttached = true;
 
   const unlock = () => {
-    window.removeEventListener("pointerdown", unlock);
-    window.removeEventListener("keydown", unlock);
-    window.removeEventListener("touchstart", unlock);
+    for (const type of GESTURES) window.removeEventListener(type, unlock);
     unlockListenersAttached = false;
 
     if (!isBattleContext) return;
@@ -103,26 +106,26 @@ function attachUnlockGesture(audio: HTMLAudioElement, targetVolume: number) {
         .then(() => {
           fadeVolume(audio, targetVolume, 1200);
         })
-        .catch(() => {});
+        .catch(() => attachUnlockGesture(audio, targetVolume));
     }
   };
 
-  window.addEventListener("pointerdown", unlock, { once: true, passive: true });
-  window.addEventListener("keydown", unlock, { once: true });
-  window.addEventListener("touchstart", unlock, { once: true, passive: true });
+  for (const type of GESTURES) window.addEventListener(type, unlock, { passive: true });
 }
 
 export function playBattleBgm(src = "/audio/bgm/battle.mp3") {
   if (typeof window === "undefined") return;
   isBattleContext = true;
+  battleSrc = src;
   const { muted, volume } = useAudioStore.getState();
-  const srcChanged = currentSrc !== src;
-  const audio = getAudioElement(src);
 
+  // With the sound off there is no audio element for it: some browsers download the music as soon as there is one.
   if (muted) {
-    audio.pause();
+    activeAudio?.pause();
     return;
   }
+  const srcChanged = currentSrc !== src;
+  const audio = getAudioElement(src);
 
   if (audio.paused || srcChanged) {
     audio.volume = 0;
@@ -141,8 +144,8 @@ export function playBattleBgm(src = "/audio/bgm/battle.mp3") {
 }
 
 export function stopBattleBgm(fadeMs = 800) {
-  if (typeof window === "undefined" || !activeAudio) return;
   isBattleContext = false;
+  if (typeof window === "undefined" || !activeAudio) return;
   const audio = activeAudio;
   fadeVolume(audio, 0, fadeMs, () => {
     if (!isBattleContext) {
@@ -168,29 +171,23 @@ if (typeof window !== "undefined") {
         activeAudio
           .play()
           .then(() => fadeVolume(activeAudio!, volume, 800))
-          .catch(() => {});
+          .catch(() => attachUnlockGesture(activeAudio!, volume));
       }
     }
   });
 
   // Sync when user toggles mute or changes volume in store
   useAudioStore.subscribe((state, prev) => {
+    if (prev.muted && !state.muted) {
+      if (isBattleContext) playBattleBgm(battleSrc);
+      return;
+    }
     if (!activeAudio) return;
 
     if (state.muted !== prev.muted) {
-      if (state.muted) {
-        fadeVolume(activeAudio, 0, 400, () => {
-          activeAudio?.pause();
-        });
-      } else if (isBattleContext) {
-        activeAudio.volume = 0;
-        activeAudio
-          .play()
-          .then(() => fadeVolume(activeAudio!, state.volume, 800))
-          .catch(() => {
-            attachUnlockGesture(activeAudio!, state.volume);
-          });
-      }
+      fadeVolume(activeAudio, 0, 400, () => {
+        activeAudio?.pause();
+      });
     } else if (state.volume !== prev.volume && !state.muted && !activeAudio.paused) {
       fadeVolume(activeAudio, state.volume, 200);
     }

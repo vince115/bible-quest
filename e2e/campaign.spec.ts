@@ -112,7 +112,7 @@ test("a defeat gives nothing and opens nothing", async ({ page }) => {
   const lost = page.getByRole("heading", { name: "戰敗", exact: true });
   for (let i = 0; i < 60 && !(await lost.isVisible()); i++) {
     const end = page.getByRole("button", { name: /結束回合/ });
-    if (await end.isEnabled().catch(() => false)) await end.click({ timeout: 1000 }).catch(() => {});
+    if (await end.isEnabled({ timeout: 1000 }).catch(() => false)) await end.click({ timeout: 1000 }).catch(() => {});
     await page.waitForTimeout(150);
   }
   await expect(lost).toBeVisible();

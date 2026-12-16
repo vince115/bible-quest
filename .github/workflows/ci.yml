@@ -71,9 +71,15 @@ jobs:
       - run: pnpm build
 
   e2e:
-    name: End-to-end
+    name: End-to-end (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, projects: "--project=desktop --project=phone" }
+          - { browser: webkit, projects: "--project=webkit --project=iphone" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -81,11 +87,11 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm e2e
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm e2e ${{ matrix.projects }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() }}
-        with: { name: playwright-report, path: playwright-report, retention-days: 7 }
+        with: { name: "playwright-report-${{ matrix.browser }}", path: playwright-report, retention-days: 7 }
 
   audit:
     name: Dependency audit
