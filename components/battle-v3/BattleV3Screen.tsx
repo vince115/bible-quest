@@ -314,7 +314,8 @@ function TableDeck({
           ))}
           <span className="absolute -bottom-1 -right-2 z-10 rounded-full border border-white/60 bg-black/80 px-1.5 text-[10px] font-black text-amber-200">{b.deck.length}</span>
         </button>
-        <span className="flex items-center gap-1">
+        {/* Kept clear of, and above, the hit points of the card below, which stick out of its top edge */}
+        <span className="relative z-30 flex items-center gap-1 sm:mb-3">
           {Array.from({ length: Math.max(0, board.draws) }, (_, i) => (
             <span key={i} className="h-1.5 w-1.5 rounded-full bg-amber-300 shadow-[0_0_4px] shadow-amber-300" />
           ))}

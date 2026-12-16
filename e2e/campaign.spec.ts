@@ -120,3 +120,16 @@ test("a defeat gives nothing and opens nothing", async ({ page }) => {
   expect([save.cleared, save.points, save.history]).toEqual([{ eden: 1 }, 500, []]);
   await expect(page.getByRole("link", { name: /下一關/ })).toHaveCount(0);
 });
+
+// Upright tablets have the tightest board: the deck lies just above the hit points of the right-hand card.
+for (const [name, viewport] of Object.entries({ tablet: { width: 810, height: 1080 }, laptop: { width: 1280, height: 720 }, phone: { width: 390, height: 664 } })) {
+  test(`the whole hand can be drawn at once on a ${name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await withSave(page, { cleared: Object.fromEntries(STAGES.map((s) => [s, 1])), collection: {}, history: [], points: 0 });
+    await page.goto("/campaign/goliath");
+    await page.getByRole("button", { name: "出戰", exact: true }).click();
+    const drawAll = page.getByRole("button", { name: "抽滿", exact: true });
+    await drawAll.click({ timeout: 10_000 });
+    await expect(drawAll).toHaveCount(0);
+  });
+}
