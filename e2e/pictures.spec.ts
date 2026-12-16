@@ -14,6 +14,7 @@ function pictures(page: Page) {
 const original = /^\/(cards|backs)\/.*\.jpg$/;
 
 test("the card gallery opens on less than 1 MB of pictures and loads the rest on the way down", async ({ page }) => {
+  test.slow(); // it scrolls past every card
   await page.setViewportSize({ width: 1440, height: 900 });
   const seen = pictures(page);
   await page.goto("/card-demo");
