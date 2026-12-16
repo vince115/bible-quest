@@ -5,7 +5,7 @@ import { useContext } from "react";
 // With an illustration the card is full-art; without one it uses an art window with the character's emoji.
 import { CHARACTER_ELEMENT, CHARACTER_SKILLS, energyCap, MAX_HP, mpCap, NEVER_FALLS, RULES_V2 as R, SKILLS, STORY, tableKind } from "@/game/v2/data";
 import { baseSupportAmount, elementMultiplier } from "@/game/v2/engine";
-import type { BaseCharacterId, CharacterId, Element, EnergyKind } from "@/game/v2/types";
+import type { BaseCharacterId, CharacterId, Element } from "@/game/v2/types";
 import { baseCharacter } from "@/game/v2/copies";
 import { useT } from "@/game/locale";
 import { CardFrame, type Ornament } from "./CardFrame";

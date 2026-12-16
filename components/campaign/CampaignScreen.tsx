@@ -47,7 +47,6 @@ export function CampaignScreen() {
           const boss = campaignBoss(stage);
           const times = cleared[stage.id] ?? 0;
           // 測試中：先不鎖關卡，全部開放測試遊玩
-          const playable = true;
           const status = times > 0 ? t("v3.campaign.cleared", { n: times }) : null;
           const body = (
             <>
