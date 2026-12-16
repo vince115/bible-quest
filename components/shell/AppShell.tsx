@@ -10,7 +10,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { AudioToggle } from "@/components/AudioToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { safeStorage, useT } from "@/game/locale";
-import { useProgressStore } from "@/game/v3/progress";
+import { PROGRESS_KEY, useProgressStore } from "@/game/v3/progress";
 import { FREE_PICK_ENABLED } from "@/game/v3/vip";
 import { PageBackground } from "./PageBackground";
 
@@ -63,6 +63,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore of the saved menu state
     setCollapsed(safeStorage.getItem(COLLAPSED_KEY) !== "open");
     void Promise.resolve(useProgressStore.persist.rehydrate()).then(() => setReady(true));
+  }, []);
+  // Another tab saved: read its save, or this tab's next save would undo it.
+  useEffect(() => {
+    const sync = (e: StorageEvent) => e.key === PROGRESS_KEY && void useProgressStore.persist.rehydrate();
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, []);
   // The drawer closes when you go to another page.
   if (path !== prevPath) {
