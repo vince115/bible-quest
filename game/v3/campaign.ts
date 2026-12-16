@@ -82,8 +82,12 @@ export const campaignBoss = (stage: CampaignStage): EnemyId | null => (stage.bat
 /** How many times each stage has been cleared. */
 export type Cleared = Partial<Record<CampaignStageId, number>>;
 
-/** A stage opens once every built stage before it has been cleared (stages still being built don't hold the line up). */
+/**
+ * A stage opens once every built stage before it has been cleared (stages still being built don't hold the line up).
+ * A stage cleared already stays open whatever came before it: saves from when every stage was open may have gaps.
+ */
 export function isUnlocked(id: CampaignStageId, cleared: Cleared): boolean {
+  if ((cleared[id] ?? 0) > 0) return true;
   const i = CAMPAIGN_IDS.indexOf(id);
   return CAMPAIGN.slice(0, i).every((s) => !s.battle || (cleared[s.id] ?? 0) > 0);
 }
