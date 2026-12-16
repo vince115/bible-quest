@@ -4,6 +4,7 @@
 - [抽卡、掉落與 GR 卡提案](economy.md)
 - [卡牌圖片效能](performance.md)
 - [手機與平板體驗](screens.md)
+- [瀏覽器相容性](browsers.md)
 - 本頁：安全漏洞、靜態部署、配樂、紙上原型、裝置體驗、載入速度、UI／UX 清單
 
 ## 相依套件漏洞

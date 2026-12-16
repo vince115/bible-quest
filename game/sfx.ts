@@ -34,7 +34,8 @@ function context(): AudioContext | null {
     if (!Ctor) return null;
     ctx = new Ctor();
   }
-  if (ctx.state === "suspended") void ctx.resume();
+  // Safari also has "interrupted", after a phone call or another app took the sound.
+  if (ctx.state !== "running" && ctx.state !== "closed") void ctx.resume().catch(() => {});
   return ctx;
 }
 

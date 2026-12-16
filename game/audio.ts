@@ -70,9 +70,10 @@ function fadeVolume(audio: HTMLAudioElement, target: number, durationMs = 1000, 
 
 function getAudioElement(src: string): HTMLAudioElement {
   if (!activeAudio) {
-    activeAudio = new Audio(asset(src));
+    activeAudio = new Audio();
     activeAudio.loop = true;
-    activeAudio.preload = "auto";
+    activeAudio.preload = "none"; // play() loads it: with the sound off nothing is downloaded
+    activeAudio.src = asset(src);
     currentSrc = src;
   } else if (currentSrc !== src) {
     activeAudio.src = asset(src);
@@ -81,15 +82,16 @@ function getAudioElement(src: string): HTMLAudioElement {
   return activeAudio;
 }
 
-/** Attach one-time global user gesture listener if browser blocks autoplay. */
+/** What a browser takes for an act of the player: for a finger that is lifting it, not putting it down. */
+const GESTURES = ["pointerup", "touchend", "click", "keydown"] as const;
+
+/** Starts the music at the player's next act, if the browser refused to play it before one. */
 function attachUnlockGesture(audio: HTMLAudioElement, targetVolume: number) {
   if (unlockListenersAttached) return;
   unlockListenersAttached = true;
 
   const unlock = () => {
-    window.removeEventListener("pointerdown", unlock);
-    window.removeEventListener("keydown", unlock);
-    window.removeEventListener("touchstart", unlock);
+    for (const type of GESTURES) window.removeEventListener(type, unlock);
     unlockListenersAttached = false;
 
     if (!isBattleContext) return;
@@ -103,13 +105,11 @@ function attachUnlockGesture(audio: HTMLAudioElement, targetVolume: number) {
         .then(() => {
           fadeVolume(audio, targetVolume, 1200);
         })
-        .catch(() => {});
+        .catch(() => attachUnlockGesture(audio, targetVolume));
     }
   };
 
-  window.addEventListener("pointerdown", unlock, { once: true, passive: true });
-  window.addEventListener("keydown", unlock, { once: true });
-  window.addEventListener("touchstart", unlock, { once: true, passive: true });
+  for (const type of GESTURES) window.addEventListener(type, unlock, { passive: true });
 }
 
 export function playBattleBgm(src = "/audio/bgm/battle.mp3") {
@@ -168,7 +168,7 @@ if (typeof window !== "undefined") {
         activeAudio
           .play()
           .then(() => fadeVolume(activeAudio!, volume, 800))
-          .catch(() => {});
+          .catch(() => attachUnlockGesture(activeAudio!, volume));
       }
     }
   });
