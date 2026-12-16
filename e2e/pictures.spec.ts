@@ -14,6 +14,7 @@ function pictures(page: Page) {
 const original = /^\/(cards|backs)\/.*\.jpg$/;
 
 test("the card gallery opens on less than 1 MB of pictures and loads the rest on the way down", async ({ page }) => {
+  test.slow(); // it scrolls past every card
   await page.setViewportSize({ width: 1440, height: 900 });
   const seen = pictures(page);
   await page.goto("/card-demo");
@@ -25,7 +26,8 @@ test("the card gallery opens on less than 1 MB of pictures and loads the rest on
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += 700) {
       scrollTo(0, y);
-      await new Promise((done) => setTimeout(done, 80));
+      // Two drawn frames, however slow: cards that never come on screen are not loaded.
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 80))));
     }
   });
   await page.waitForLoadState("networkidle");
