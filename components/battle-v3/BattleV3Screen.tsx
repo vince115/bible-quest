@@ -35,7 +35,7 @@ import { baseCharacter, copyNumber, copyOf } from "@/game/v2/copies";
 import { MAX_LINEUP, ROW, SLOTS, arrange, boardBlockReason, boardSkillTargets, canDrawOnBoard, canMove, isDuel, leader, slotOf, type Board, type Slots } from "@/game/v3/engine";
 import { savedSpeed, useBattleV3Store } from "@/game/v3/store";
 import { COPY_LIMIT } from "@/game/v3/gacha";
-import { CAMPAIGN, CAMPAIGN_IDS, STAGE_ART, campaignStage, isUnlocked, nextStage, stageBgm, stageOfBattle, type CampaignStage, type CampaignStageId } from "@/game/v3/campaign";
+import { CAMPAIGN, CAMPAIGN_IDS, STAGE_ART, campaignStage, stageBgm, stageOfBattle, type CampaignStage, type CampaignStageId } from "@/game/v3/campaign";
 import { freeModePool, ownedPool, useProgressStore } from "@/game/v3/progress";
 import { BOSSES, GUARDS, SHOOTERS, autoFoes, isStageOwn, stageFoes, stageOfBoss, type FoeSetup } from "@/game/v3/foes";
 import { safeStorage, useT } from "@/game/locale";
@@ -1346,7 +1346,6 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
   const { board, resolving, auto, setAuto, start, restart, pickLineup, play, playAll, draw, drawAll, cast, basic, move, endTurn, newAchievements, drop, dropPoints, enter, interlude, nextRound, hellRound, autoSpeed, setAutoSpeed } = useBattleV3Store();
   const inCampaign = useBattleV3Store((st) => st.campaign);
   const inFreePick = useBattleV3Store((st) => st.freePick);
-  const cleared = useProgressStore((st) => st.cleared);
   const stage = campaign ? campaignStage(campaign) : undefined;
   const b = board?.battle;
   const stageArt = stage?.art ?? (b ? STAGE_ART[b.stage] : undefined);
