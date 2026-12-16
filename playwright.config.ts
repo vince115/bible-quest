@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3210);
+/** E2E_STATIC=1 plays the static export on Cloudflare's local simulator instead of `next start`. */
+const STATIC = process.env.E2E_STATIC === "1";
 
 // End-to-end tests play the production build, with the settings a player gets (no debug switches, art from /public).
 export default defineConfig({
@@ -20,9 +22,14 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["Pixel 7"] }, testMatch: /smoke\.spec\.ts/ },
+    // WebKit is the engine of Safari, but this is not Safari: an iPhone still has to be checked by hand (docs/alpha/browsers.md).
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "iphone", use: { ...devices["iPhone 15"] }, testMatch: /(smoke|browser)\.spec\.ts/ },
   ],
   webServer: {
-    command: `pnpm build && pnpm start --hostname 127.0.0.1 --port ${PORT}`,
+    command: STATIC
+      ? `pnpm build:static && pnpm dlx wrangler@4.173.1 dev --ip 127.0.0.1 --port ${PORT}`
+      : `pnpm build && pnpm start --hostname 127.0.0.1 --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}`,
     timeout: 240_000,
     reuseExistingServer: false,

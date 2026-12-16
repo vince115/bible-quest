@@ -49,3 +49,6 @@ next-env.d.ts
 
 # light copies of the pictures, made by scripts/images.mjs before dev and build
 /public/img/
+
+# cloudflare
+/.wrangler/

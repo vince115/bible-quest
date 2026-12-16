@@ -1,0 +1,7 @@
+// Cloudflare Workers static assets: the files of `pnpm build:static`, no code of ours on the server.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "bible-quest-staging",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./out", "not_found_handling": "404-page" }
+}
