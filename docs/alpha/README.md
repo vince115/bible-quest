@@ -1,8 +1,8 @@
 # Alpha 盤點（2026-12-16）
 
 - [主線推薦隊伍](lineups.md) 已實作
-- [過紅海專屬牌庫提案](deck-red-sea.md) **待確認**
-- [GR 收藏成就提案](gr-achievements.md) **待確認**
+- [過紅海專屬牌庫](deck-red-sea.md) 不採用，維持共用牌庫
+- [GR 收藏成就](gr-achievements.md) 已實作
 - [戰鬥平衡盤點與提案](balance.md)
 - [抽卡、掉落與 GR 卡提案](economy.md)
 - [卡牌圖片效能](performance.md)
@@ -15,17 +15,16 @@
 ## 已決定
 
 - 2026-12-24：採用 9 關推薦隊伍與各關記憶；曠野試探用耶穌、聖靈 2 人版。已實作。
+- 2026-12-24：GR 依序為聖靈（40 種）、復活的耶穌（80 種）、耶和華（120 種）；自有卡牌闖關每隊最多 1 張 GR，自由任選不限。已實作。
+- 2026-12-24：過紅海維持共用牌庫。自動戰鬥的儲能策略先研究，不改正式戰鬥。
 
 ## 待你決定
 
 | # | 事項 | 建議 | 文件 |
 |---|---|---|---|
-| 3 | 過紅海維持共用牌庫，改為研究讓自動戰鬥懂得存能量 | 採用 | [過紅海牌庫](deck-red-sea.md) |
-| 4 | GR 順序：聖靈 → 復活的耶穌 → 耶和華 | 採用 | [GR 收藏成就](gr-achievements.md) |
-| 5 | 自有卡牌闖關每隊 GR 張數 | 最多 1 張 | [GR 收藏成就](gr-achievements.md) |
-| 6 | Cloudflare staging：帳號、API token、測試者名單 | 加上 Access 再部署 | [Cloudflare](cloudflare.md) |
-| 7 | 2026-10-12 當時的 Suno 方案 | staging 公開前要確認 | 本頁「配樂」 |
-| 8 | iPhone 實機檢查（約 10 分鐘） | 部署 staging 後進行 | [瀏覽器相容性](browsers.md) |
+| 1 | Cloudflare staging：帳號、API token、測試者名單 | 加上 Access 再部署 | [Cloudflare](cloudflare.md) |
+| 2 | 2026-10-12 當時的 Suno 方案 | staging 公開前要確認 | 本頁「配樂」 |
+| 3 | iPhone 實機檢查（約 10 分鐘） | 部署 staging 後進行 | [瀏覽器相容性](browsers.md) |
 
 ## 相依套件漏洞
 

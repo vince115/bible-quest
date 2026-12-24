@@ -8,6 +8,7 @@ import { safeStorage } from "../locale";
 import { personOf } from "../v2/data";
 import { baseCharacter, copyNumber } from "../v2/copies";
 import type { CharacterId } from "../v2/types";
+import { CARD_RARITY } from "@/components/cards/rarity";
 import type { CampaignStageId } from "./campaign";
 import { SLOTS, type Slots } from "./engine";
 
@@ -18,6 +19,11 @@ export interface SavedLineup {
   lineup: CharacterId[];
   slots: Slots;
 }
+
+/** The most GR cards one party may bring to the own-cards challenge, copies included. Free pick has no such limit, and a stage lends what it lends. */
+export const OWN_GR_LIMIT = 1;
+export const isGR = (id: CharacterId) => CARD_RARITY[id] === "GR";
+export const tooManyGR = (lineup: readonly CharacterId[]) => lineup.filter(isGR).length > OWN_GR_LIMIT;
 
 /** Where the line-ups lie in localStorage. */
 export const LINEUPS_KEY = "bible-quest-lineups";
@@ -52,10 +58,10 @@ export const useLineupStore = create<LineupStore>()(
 
 /**
  * A remembered party as far as it may still go to battle: cards on offer, no more copies than allowed, one card per
- * person, at most `max`. Null when nobody is left (or nothing was remembered), so the caller picks a party of its own.
+ * person, at most `max`, no more GR cards than `gr`. Null when nobody is left (or nothing was remembered), so the caller picks a party of its own.
  * What is stored is not trusted: an older version, a discarded card or an edited save must not break the screen.
  */
-export function usableLineup(saved: SavedLineup | undefined, pool: readonly CharacterId[], max: number, copies: (card: CharacterId) => number = () => 1): SavedLineup | null {
+export function usableLineup(saved: SavedLineup | undefined, pool: readonly CharacterId[], max: number, copies: (card: CharacterId) => number = () => 1, gr = Infinity): SavedLineup | null {
   if (!isRecord(saved) || !Array.isArray(saved.lineup)) return null;
   const lineup: CharacterId[] = [];
   for (const id of saved.lineup as unknown[]) {
@@ -64,6 +70,7 @@ export function usableLineup(saved: SavedLineup | undefined, pool: readonly Char
     const card = baseCharacter(who);
     if (lineup.length >= max || lineup.includes(who) || !pool.includes(card) || !(copyNumber(who) <= copies(card))) continue;
     if (lineup.some((x) => baseCharacter(x) !== card && personOf(baseCharacter(x)) === personOf(card))) continue;
+    if (isGR(card) && lineup.filter(isGR).length >= gr) continue;
     lineup.push(who);
   }
   if (!lineup.length) return null;

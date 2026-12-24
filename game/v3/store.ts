@@ -6,7 +6,7 @@ import type { Target } from "../v2/engine";
 import type { BattleState, CharacterId, EnemyId, PoolMode, SkillId, StageId } from "../v2/types";
 import { earnedBy, useAchievementStore, type AchievementId } from "./achievements";
 import { campaignStage, type CampaignStageId } from "./campaign";
-import { lineupPlace, useLineupStore } from "./lineups";
+import { lineupPlace, tooManyGR, useLineupStore } from "./lineups";
 import { useProgressStore } from "./progress";
 import { nextBoardAutoAction } from "./auto";
 import { basicAttackOnBoard, canDrawOnBoard, castOnBoard, createBoard, drawOnBoard, moveTo, nextRoundBoard, playCardOnBoard, resolveBoard, startNextBoardTurn, type Board, type Slots } from "./engine";
@@ -156,6 +156,7 @@ export const useBattleV3Store = create<BattleV3Store>((set, get) => {
       set((st) => ({ campaign, freePick, board: null, drop: null, interlude: null, resolving: false, auto: false, runId: st.runId + 1, newAchievements: [] }));
     },
     start: (lineup, slots, stage, mode, foes, allFoes) => {
+      if (!get().campaign && !get().freePick && tooManyGR(lineup)) return; // the picker does not offer it
       useLineupStore.getState().remember(lineupPlace(get().campaign, get().freePick), lineup, slots);
       set((st) => {
         // A stage with a first round starts there; `stage` stays the last battle, so playing again starts over from the first round.

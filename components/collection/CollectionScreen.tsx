@@ -12,6 +12,7 @@ import { useProgressStore } from "@/game/v3/progress";
 import { characterSearchText } from "@/components/cards/CardDemo";
 import { PictureSizeContext } from "@/components/cards/CardPicture";
 import { Nearby } from "@/components/ui/Nearby";
+import { MilestonePanel } from "./MilestonePanel";
 import { FlipCard } from "@/components/cards/FlipCard";
 import { CharacterCardFace, figureArea } from "@/components/cards/CharacterCardFace";
 import { HoloCard } from "@/components/cards/HoloCard";
@@ -95,6 +96,7 @@ export function CollectionScreen() {
           <div className="h-full bg-amber-400 transition-all" style={{ width: `${ready ? (kinds / ALL_CARDS.length) * 100 : 0}%` }} />
         </div>
       </div>
+      <MilestonePanel ready={ready} />
 
       <input
         type="search"
@@ -219,9 +221,13 @@ export function CollectionScreen() {
             <button onClick={() => adjust(() => SCALE_DEFAULT)} className={button("secondary", "sm")}>
               {t("v3.demo.reset")}
             </button>
-            <button onClick={() => setDiscarding(true)} className={button("important", "sm")}>
-              <Trash2 size={14} aria-hidden /> {t("v3.collection.discard")}
-            </button>
+            {CARD_RARITY[viewing] === "GR" ? (
+              <span className="text-stone-400">{t("v3.collection.grKept")}</span>
+            ) : (
+              <button onClick={() => setDiscarding(true)} className={button("important", "sm")}>
+                <Trash2 size={14} aria-hidden /> {t("v3.collection.discard")}
+              </button>
+            )}
             <button onClick={() => setViewing(null)} className={button("secondary")}>
               ✕ {t("v3.ui.close")}
             </button>
