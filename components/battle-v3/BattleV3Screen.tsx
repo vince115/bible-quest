@@ -29,7 +29,7 @@ import {
   STAGE_ORDER,
 } from "@/game/v2/data";
 import { guardOf, shooterOf, actionBase, attachedTotal, hasSkillOfColor, attackableEnemies, energyColor, paymentPreview, bossOf, canAct, canBasicAttack, elementAdjust, cardValue, cardsOf, energyRoom, mpCost, spCost, cardBlockReason, elementMultiplier, hitsEveryone, inStory, skillTargets, supportAmount, enemyAlive, enemyDamage, isAlive, skillDamage, type Target, inPartyOrder, enemyMaxHp } from "@/game/v2/engine";
-import { MAGIC_VERSION_ENABLED, baseEnemy, NEVER_FALLS, PARTY_ORDER, personOf, tableKind } from "@/game/v2/data";
+import { DEFAULT_LINEUP, MAGIC_VERSION_ENABLED, baseEnemy, NEVER_FALLS, PARTY_ORDER, personOf, tableKind } from "@/game/v2/data";
 import type { BaseCharacterId, BattleState, CardId, CharacterId, EnemyId, EnergyKind, Intent, PoolMode, SkillId, StageId } from "@/game/v2/types";
 import { ACHIEVEMENTS, useAchievementStore, type AchievementId } from "@/game/v3/achievements";
 import { baseCharacter, copyNumber, copyOf } from "@/game/v2/copies";
@@ -37,6 +37,7 @@ import { MAX_LINEUP, ROW, SLOTS, arrange, boardBlockReason, boardSkillTargets, c
 import { savedSpeed, useBattleV3Store } from "@/game/v3/store";
 import { COPY_LIMIT } from "@/game/v3/gacha";
 import { CAMPAIGN, STAGE_ART, campaignStage, isUnlocked, nextStage, stageBgm, stageOfBattle, type CampaignStage, type CampaignStageId } from "@/game/v3/campaign";
+import { lineupPlace, usableLineup, useLineupStore } from "@/game/v3/lineups";
 import { freeModePool, ownedPool, useProgressStore } from "@/game/v3/progress";
 import { BOSSES, GUARDS, SHOOTERS, autoFoes, isStageOwn, stageFoes, stageOfBoss, type FoeSetup } from "@/game/v3/foes";
 import { safeStorage, useT } from "@/game/locale";
@@ -1034,9 +1035,6 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
   // The collection, for which cards (and how many copies) the own-cards challenge offers; read from this browser after mount.
   const collection = useProgressStore((st) => st.collection);
   const [loaded, setLoaded] = useState(!!campaign || freePick);
-  useEffect(() => {
-    if (!campaign && !freePick) void Promise.resolve(useProgressStore.persist.rehydrate()).then(() => setLoaded(true));
-  }, [campaign, freePick]);
   const pool = campaign?.pool ?? (freePick ? freeModePool(PARTY_ORDER) : ownedPool(collection, PARTY_ORDER));
   /** One copy of each card in a stage and in free pick; the own-cards challenge may bring copies. */
   const copies = !campaign && !freePick;
@@ -1044,11 +1042,10 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
   const q = query.trim().toLowerCase();
   const matching = q ? pool.filter((id) => characterSearchText(id).includes(q)) : pool;
   const shownPool = rarity === "all" ? matching : matching.filter((id) => CARD_RARITY[id] === rarity);
-  // The last line-up, as far as this stage lends it; otherwise the first cards of the pool.
-  const [lineup, setLineup] = useState<CharacterId[]>(() => {
-    const kept = last.lineup.filter((id) => pool.includes(baseCharacter(id)));
-    return kept.length ? kept : campaign ? pool.slice(0, max) : last.lineup;
-  });
+  // The party last taken to this very stage (or mode); the first time, the stage's recommended party. Parties never carry
+  // over from one stage to the next: the ark once met its flood without Noah.
+  const [party] = useState(() => (campaign && usableLineup(useLineupStore.getState().saved[campaign.id], pool, max)) || { lineup: campaign?.recommended ?? DEFAULT_LINEUP, slots: [] });
+  const [lineup, setLineup] = useState<CharacterId[]>(party.lineup);
   // A line-up drawn from the pool, in print order; the own-cards challenge may bring copies of a card (see mayBring).
   const inPool = (ids: CharacterId[]) => inPartyOrder(ids.filter((id) => pool.includes(baseCharacter(id)) && (copies || copyNumber(id) === 1)));
   const chosen = inPool(lineup);
@@ -1057,7 +1054,21 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
   /** How many copies of a card may go to battle: in the own-cards challenge as many as the collection holds, up to COPY_LIMIT; otherwise one. */
   const mayBring = (card: CharacterId) => (copies ? Math.max(1, Math.min(COPY_LIMIT, collection[baseCharacter(card)] ?? 0)) : 1);
   // Where everyone stands: the last formation as far as it still fits, newcomers arranged into the empty places.
-  const [placement, setPlacement] = useState<Slots>(() => arrange(chosen, last.slots));
+  const [placement, setPlacement] = useState<Slots>(() => arrange(chosen, party.slots));
+  // Outside the campaign the page is there before the save is read: then the last party of this mode, as far as the cards are still owned.
+  useEffect(() => {
+    if (campaign) return;
+    void Promise.all([useProgressStore.persist.rehydrate(), useLineupStore.persist.rehydrate()]).then(() => {
+      const owned = useProgressStore.getState().collection;
+      const cards = freePick ? freeModePool(PARTY_ORDER) : ownedPool(owned, PARTY_ORDER);
+      const kept = usableLineup(useLineupStore.getState().saved[lineupPlace(null, freePick)], cards, MAX_LINEUP, freePick ? undefined : (card) => Math.min(COPY_LIMIT, owned[card] ?? 0));
+      if (kept) {
+        setLineup(kept.lineup);
+        setPlacement(kept.slots);
+      }
+      setLoaded(true);
+    });
+  }, [campaign, freePick]);
   const slots = arrange(chosen, placement);
   /** The card picked in the formation, waiting for the place it moves to. */
   const [picked, setPicked] = useState<CharacterId | null>(null);
@@ -1068,6 +1079,13 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
   const change = (next: CharacterId[]) => {
     setLineup(next);
     setPlacement(arrange(inPool(next), slots));
+    setPicked(null);
+  };
+  const recommended = campaign?.recommended ?? [];
+  const isRecommended = chosen.length === recommended.length && recommended.every((id) => chosen.includes(id));
+  const takeRecommended = () => {
+    setLineup(recommended);
+    setPlacement(arrange(recommended));
     setPicked(null);
   };
   const toggle = (id: CharacterId) =>
@@ -1157,6 +1175,11 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
         <div className="px-4 pt-9 text-center sm:pt-0">
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{campaign ? t(`v3.campaign.${campaign.id}.name`) : t("v3.lineup.title")}</h1>
           <p className="mt-1 max-w-md text-sm text-stone-300">{campaign ? t("v3.campaign.pick", { n: max, m: pool.length }) : t("v3.lineup.hint")}</p>
+          {campaign && (
+            <button onClick={takeRecommended} disabled={isRecommended} className={`${button("secondary", "sm")} mt-2`}>
+              {t("v3.lineup.recommended")}
+            </button>
+          )}
         </div>
 
       {/* Stage (free mode only; a campaign stage fixes it) */}
@@ -1233,6 +1256,10 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
                   </button>
                   {copyStepper(id)}
                 </div>
+                {/* A stage lends its cards: which of them are the player's own as well? */}
+                {campaign && (
+                  <span className="text-xs text-stone-300">{(collection[id] ?? 0) > 0 ? t("v3.lineup.owned", { n: collection[id]! }) : t("v3.lineup.lent")}</span>
+                )}
               </div>
             );
           })}
