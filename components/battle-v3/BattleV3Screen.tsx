@@ -37,7 +37,7 @@ import { MAX_LINEUP, ROW, SLOTS, arrange, boardBlockReason, boardSkillTargets, c
 import { savedSpeed, useBattleV3Store } from "@/game/v3/store";
 import { COPY_LIMIT } from "@/game/v3/gacha";
 import { CAMPAIGN, STAGE_ART, campaignStage, isUnlocked, nextStage, stageBgm, stageOfBattle, type CampaignStage, type CampaignStageId } from "@/game/v3/campaign";
-import { lineupPlace, usableLineup, useLineupStore } from "@/game/v3/lineups";
+import { OWN_GR_LIMIT, isGR, lineupPlace, usableLineup, useLineupStore } from "@/game/v3/lineups";
 import { freeModePool, ownedPool, useProgressStore } from "@/game/v3/progress";
 import { BOSSES, GUARDS, SHOOTERS, autoFoes, isStageOwn, stageFoes, stageOfBoss, type FoeSetup } from "@/game/v3/foes";
 import { safeStorage, useT } from "@/game/locale";
@@ -1051,8 +1051,8 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
   const chosen = inPool(lineup);
   /** How many copies of a card are in the line-up. */
   const copiesIn = (card: CharacterId) => chosen.filter((x) => baseCharacter(x) === card).length;
-  /** How many copies of a card may go to battle: in the own-cards challenge as many as the collection holds, up to COPY_LIMIT; otherwise one. */
-  const mayBring = (card: CharacterId) => (copies ? Math.max(1, Math.min(COPY_LIMIT, collection[baseCharacter(card)] ?? 0)) : 1);
+  /** How many copies of a card may go to battle: in the own-cards challenge as many as the collection holds, up to COPY_LIMIT (one of a GR card); otherwise one. */
+  const mayBring = (card: CharacterId) => (!copies ? 1 : isGR(card) ? OWN_GR_LIMIT : Math.max(1, Math.min(COPY_LIMIT, collection[baseCharacter(card)] ?? 0)));
   // Where everyone stands: the last formation as far as it still fits, newcomers arranged into the empty places.
   const [placement, setPlacement] = useState<Slots>(() => arrange(chosen, party.slots));
   // Outside the campaign the page is there before the save is read: then the last party of this mode, as far as the cards are still owned.
@@ -1061,7 +1061,7 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
     void Promise.all([useProgressStore.persist.rehydrate(), useLineupStore.persist.rehydrate()]).then(() => {
       const owned = useProgressStore.getState().collection;
       const cards = freePick ? freeModePool(PARTY_ORDER) : ownedPool(owned, PARTY_ORDER);
-      const kept = usableLineup(useLineupStore.getState().saved[lineupPlace(null, freePick)], cards, MAX_LINEUP, freePick ? undefined : (card) => Math.min(COPY_LIMIT, owned[card] ?? 0));
+      const kept = usableLineup(useLineupStore.getState().saved[lineupPlace(null, freePick)], cards, MAX_LINEUP, freePick ? undefined : (card) => Math.min(COPY_LIMIT, owned[card] ?? 0), freePick ? undefined : OWN_GR_LIMIT);
       if (kept) {
         setLineup(kept.lineup);
         setPlacement(kept.slots);
@@ -1072,10 +1072,10 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
   const slots = arrange(chosen, placement);
   /** The card picked in the formation, waiting for the place it moves to. */
   const [picked, setPicked] = useState<CharacterId | null>(null);
-  // Up to six characters go to battle, and one card per person (free mode may bring copies of the same card): picking
-  // another card of the same person swaps it in.
+  // Up to six characters go to battle, one card per person (free mode may bring copies of the same card), and in the
+  // own-cards challenge one GR card: picking another card of the same person, or another GR card, swaps it in.
   const full = chosen.length >= max;
-  const twin = (id: CharacterId) => chosen.find((x) => baseCharacter(x) !== id && personOf(baseCharacter(x)) === personOf(id));
+  const twins = (id: CharacterId) => chosen.filter((x) => baseCharacter(x) !== id && (personOf(baseCharacter(x)) === personOf(id) || (copies && isGR(x) && isGR(id))));
   const change = (next: CharacterId[]) => {
     setLineup(next);
     setPlacement(arrange(inPool(next), slots));
@@ -1089,7 +1089,7 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
     setPicked(null);
   };
   const toggle = (id: CharacterId) =>
-    change(copiesIn(id) ? lineup.filter((x) => baseCharacter(x) !== id) : twin(id) ? [...lineup.filter((x) => personOf(baseCharacter(x)) !== personOf(id)), id] : !full ? [...lineup, id] : lineup);
+    change(copiesIn(id) ? lineup.filter((x) => baseCharacter(x) !== id) : twins(id).length ? [...lineup.filter((x) => !twins(id).includes(x)), id] : !full ? [...lineup, id] : lineup);
   /** One more copy of a card, or one fewer (the last one out leaves the card out). */
   const addCopy = (id: CharacterId) => !full && copiesIn(id) < mayBring(id) && change([...lineup, copyOf(id as BaseCharacterId, copiesIn(id) + 1)]);
   const dropCopy = (id: CharacterId) => (copiesIn(id) > 1 ? change(lineup.filter((x) => x !== copyOf(id as BaseCharacterId, copiesIn(id)))) : toggle(id));
@@ -1228,6 +1228,8 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
       </>
       )}
 
+      {copies && loaded && pool.some(isGR) && <p className="px-4 text-center text-sm text-stone-300">{t("v3.lineup.grLimit", { n: OWN_GR_LIMIT })}</p>}
+
       {/* Full character cards; 2 rows of 3 in campaign mode (top 3, bottom 3). */}
       {!campaign && loaded && pool.length === 0 ? (
         <p className="px-4 py-8 text-center text-sm text-stone-300">{t("v3.lineup.noCards")}</p>
@@ -1249,7 +1251,7 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
                 <div className="flex w-full flex-col items-center justify-center gap-1 sm:flex-row sm:gap-1.5">
                   <button
                     onClick={() => toggle(id)}
-                    disabled={!on && full && !twin(id)}
+                    disabled={!on && full && !twins(id).length}
                     className={`${chip(on, "sm")} w-full max-w-[90px] sm:w-auto sm:max-w-none`}
                   >
                     {on ? t("v3.lineup.in") : t("v3.lineup.out")}
@@ -1331,7 +1333,7 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
                 <div className="flex gap-1.5">
                   <button
                     onClick={() => toggle(id)}
-                    disabled={!on && full && !twin(id)}
+                    disabled={!on && full && !twins(id).length}
                     className={chip(on, "sm")}
                   >
                     {on ? t("v3.lineup.in") : t("v3.lineup.out")}

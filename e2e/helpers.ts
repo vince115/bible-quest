@@ -50,6 +50,18 @@ export async function fastAndRepeatable(page: Page, seed = 1) {
  */
 export async function press(button: Locator, timeout?: number) {
   await expect(button).toBeEnabled({ timeout });
+  // A forced click does not check what it lands on: bring the button out from under the header, and check that here.
+  await expect
+    .poll(
+      () =>
+        button.evaluate((el) => {
+          el.scrollIntoView({ block: "center", behavior: "instant" });
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        }),
+      { message: "nothing covers the button", timeout },
+    )
+    .toBe(true);
   await button.click({ force: true, timeout });
 }
 

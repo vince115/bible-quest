@@ -10,6 +10,7 @@ import type { Rng } from "../v2/engine";
 import type { CharacterId } from "../v2/types";
 import { dropFor, type CampaignStageId, type Cleared } from "./campaign";
 import { CARD_RARITY } from "@/components/cards/rarity";
+import { MILESTONES, kindsCollected } from "./milestones";
 import { CLEAR_POINTS, COPY_LIMIT, OVERFLOW_POINTS, PACKS, STARTING_POINTS, openPack, packCost } from "./gacha";
 
 /** A card gained: added to the collection, or, when the collection already holds COPY_LIMIT of it, this many blessing points. */
@@ -45,15 +46,29 @@ interface ProgressStore {
   history: Drop[];
   /** Blessing points to spend on draws; earned by clearing stages. */
   points: number;
+  /** The collection milestones (see milestones.ts) whose GR card has been given, by their number of kinds. */
+  milestones: number[];
   /** Records a clear, rolls the stage's drop, adds it to the collection (or its points, when full) and returns it. */
   clear: (stage: CampaignStageId, rng?: Rng) => Gained;
   /** Adds a card the hell level gives (no clear is recorded and no clear points are paid: the stage was cleared already). */
   grant: (card: CharacterId, stage: CampaignStageId) => Gained;
-  /** Throws one copy of a card away (the last copy removes the card from the collection); false if there is none to throw. */
+  /**
+   * Takes the GR card of a milestone, once ever: null when it is not reached or was taken before. What counts is the
+   * record, not whether the card is owned. Like every card it obeys COPY_LIMIT: only a save that somehow holds six
+   * already gets points instead, so the player always ends up owning the card.
+   */
+  claim: (kinds: number) => Gained | null;
+  /** Throws one copy of a card away (the last copy removes the card from the collection); false if there is none to throw, or it is a GR card. */
   discard: (card: CharacterId) => boolean;
   /** Spends the price of a pack and returns its cards in turn-over order, each marked new or a copy; null if the points do not cover it. */
   buyPack: (packId: string, rng?: Rng) => (Gained & { isNew: boolean })[] | null;
 }
+
+/**
+ * Reads the save again before changing it. Another tab may have written it since, and a tab that was asleep never heard
+ * of it; writing what this tab remembers would undo that tab's cards or its milestone record. (Reading is synchronous.)
+ */
+const reread = () => void useProgressStore.persist.rehydrate();
 
 export const useProgressStore = create<ProgressStore>()(
   persist(
@@ -62,7 +77,9 @@ export const useProgressStore = create<ProgressStore>()(
       collection: {},
       history: [],
       points: STARTING_POINTS,
+      milestones: [],
       clear: (stage, rng = Math.random) => {
+        reread();
         const card = dropFor(stage, rng);
         const { cleared, collection, history, points } = get();
         const first = (cleared[stage] ?? 0) === 0;
@@ -77,13 +94,27 @@ export const useProgressStore = create<ProgressStore>()(
         return { card, overflow };
       },
       grant: (card, stage) => {
+        reread();
         const { collection, history, points } = get();
         const owned = { ...collection };
         const overflow = gain(owned, card);
         set({ collection: owned, history: [...history, { card, stage, at: Date.now() }], points: points + overflow });
         return { card, overflow };
       },
+      claim: (kinds) => {
+        reread();
+        const milestone = MILESTONES.find((m) => m.kinds === kinds);
+        const { collection, milestones, points } = get();
+        if (!milestone || milestones.includes(kinds) || kindsCollected(collection) < kinds) return null;
+        const owned = { ...collection };
+        const overflow = gain(owned, milestone.card);
+        // One write for the card and its record: there is never one without the other.
+        set({ collection: owned, points: points + overflow, milestones: [...milestones, kinds] });
+        return { card: milestone.card, overflow };
+      },
       discard: (card) => {
+        if (CARD_RARITY[card] === "GR") return false; // it could never be had again
+        reread();
         const { collection } = get();
         const have = collection[card] ?? 0;
         if (have <= 0) return false;
@@ -94,6 +125,7 @@ export const useProgressStore = create<ProgressStore>()(
         return true;
       },
       buyPack: (packId, rng = Math.random) => {
+        reread();
         const { collection, points } = get();
         const kind = PACKS.find((p) => p.id === packId);
         const cost = packCost();
@@ -112,6 +144,11 @@ export const useProgressStore = create<ProgressStore>()(
       storage: createJSONStorage(() => safeStorage),
       // Rehydrated after mount (see the campaign screens) so server and first client render match.
       skipHydration: true,
+      // A save from before the milestones has no record of them: nothing has been given yet.
+      merge: (stored, current) => {
+        const save = (stored ?? {}) as Partial<ProgressStore>;
+        return { ...current, ...save, milestones: Array.isArray(save.milestones) ? save.milestones : stored ? [] : current.milestones };
+      },
     },
   ),
 );
