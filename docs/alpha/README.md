@@ -4,6 +4,7 @@
 - [過紅海專屬牌庫](deck-red-sea.md) 不採用，維持共用牌庫
 - [GR 收藏成就](gr-achievements.md) 已實作
 - [自動戰鬥儲能策略研究](auto-battle.md) **待確認**
+- [P8／P9 測試報告](test-report.md)
 - [戰鬥平衡盤點與提案](balance.md)
 - [抽卡、掉落與 GR 卡提案](economy.md)
 - [卡牌圖片效能](performance.md)
@@ -30,13 +31,14 @@
 
 ## 相依套件漏洞
 
-升級到 Next.js 16.4.5 後有 8 筆警告，現在剩 2 筆。沒有使用 overrides 或 `audit fix --force`。
+升級到 Next.js 16.4.5 後有 8 筆警告，之後又新公布 1 筆，現在剩 2 筆。沒有使用 overrides 或 `audit fix --force`。
 
 | 套件 | 等級 | 從哪裡來 | 實際影響 | 處理 |
 |---|---|---|---|---|
 | semver | 中 | 隨 Next 安裝（sharp、styled-jsx） | 只在建置時執行，不會送到瀏覽器 | 已更新 |
 | cross-spawn（3 筆） | 嚴重／高／高 | ESLint | 只有開發機與 CI，而且只影響 Windows | 已更新 |
 | zod | 高 | eslint-plugin-react-hooks | 只有開發機與 CI | 已更新 |
+| vite（12-16 公布） | 嚴重 | vitest | 只有開發機與 CI | 已更新到 8.3.8 |
 | minimatch（2 筆） | 中 | typescript-eslint | 只有開發機與 CI；輸入是我們自己的檔名 | 保留：修正版是大改版，等上游更新 |
 
 正式環境的相依套件是 0 筆。CI 的規則是：正式相依套件有中級以上就失敗，全部相依套件有高級以上就失敗。
