@@ -6,6 +6,7 @@ import type { Target } from "../v2/engine";
 import type { BattleState, CharacterId, EnemyId, PoolMode, SkillId, StageId } from "../v2/types";
 import { earnedBy, useAchievementStore, type AchievementId } from "./achievements";
 import { campaignStage, type CampaignStageId } from "./campaign";
+import { lineupPlace, useLineupStore } from "./lineups";
 import { useProgressStore } from "./progress";
 import { nextBoardAutoAction } from "./auto";
 import { basicAttackOnBoard, canDrawOnBoard, castOnBoard, createBoard, drawOnBoard, moveTo, nextRoundBoard, playCardOnBoard, resolveBoard, startNextBoardTurn, type Board, type Slots } from "./engine";
@@ -27,7 +28,7 @@ export const savedSpeed = (): AutoSpeed => {
 interface BattleV3Store {
   /** null while the player picks a line-up. */
   board: Board | null;
-  /** The last line-up, preselected when picking again. */
+  /** The battle being played, for starting it over (which party is preselected next time: see lineups.ts). */
   lastLineup: { lineup: CharacterId[]; slots: Slots; stage: StageId; mode: PoolMode; foes?: BattleState["foes"]; allFoes?: boolean };
   resolving: boolean;
   auto: boolean;
@@ -154,7 +155,8 @@ export const useBattleV3Store = create<BattleV3Store>((set, get) => {
       if (get().campaign === campaign && get().freePick === freePick) return;
       set((st) => ({ campaign, freePick, board: null, drop: null, interlude: null, resolving: false, auto: false, runId: st.runId + 1, newAchievements: [] }));
     },
-    start: (lineup, slots, stage, mode, foes, allFoes) =>
+    start: (lineup, slots, stage, mode, foes, allFoes) => {
+      useLineupStore.getState().remember(lineupPlace(get().campaign, get().freePick), lineup, slots);
       set((st) => {
         // A stage with a first round starts there; `stage` stays the last battle, so playing again starts over from the first round.
         const entry = st.campaign ? campaignStage(st.campaign) : null;
@@ -169,7 +171,8 @@ export const useBattleV3Store = create<BattleV3Store>((set, get) => {
           drop: null,
           interlude: null,
         };
-      }),
+      });
+    },
     nextRound: () => {
       const { board, interlude } = get();
       if (!board || !interlude || board.battle.result !== "victory") return;
