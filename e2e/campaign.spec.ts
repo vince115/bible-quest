@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { autoBattle, fastAndRepeatable, fight, readSave, withSave } from "./helpers";
+import { autoBattle, fastAndRepeatable, fight, press, readSave, withSave } from "./helpers";
 
 const STAGES = ["eden", "ark", "redSea", "jericho", "goliath", "carmel", "lions", "temptation", "gerasa"];
 const LOCKED = "尚未解鎖・先通過前一關";
@@ -107,12 +107,11 @@ test("a defeat gives nothing and opens nothing", async ({ page }) => {
   await withSave(page, { cleared: { eden: 1 }, collection: {}, history: [], points: 500 });
   await fastAndRepeatable(page);
   await page.goto("/campaign/ark");
-  await page.getByRole("button", { name: "出戰", exact: true }).click();
+  await press(page.getByRole("button", { name: "出戰", exact: true }));
   // Never act: end every turn until the waters win.
   const lost = page.getByRole("heading", { name: "戰敗", exact: true });
   for (let i = 0; i < 60 && !(await lost.isVisible()); i++) {
-    const end = page.getByRole("button", { name: /結束回合/ });
-    if (await end.isEnabled({ timeout: 1000 }).catch(() => false)) await end.click({ timeout: 1000 }).catch(() => {});
+    await press(page.getByRole("button", { name: /結束回合/ }), 1000).catch(() => {}); // the enemy's turn, or it is over
     await page.waitForTimeout(150);
   }
   await expect(lost).toBeVisible();
