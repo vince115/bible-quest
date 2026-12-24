@@ -33,7 +33,7 @@ test("an old save past the milestones takes each GR card once, and a double clic
   expect(save).toEqual({ ...base, collection: { ...collection, holySpirit: 1, jesus: 1, father: 1 }, milestones: [40, 80, 120] });
   await page.reload();
   await expect(page.getByText("已領取")).toHaveCount(3);
-  await expect(page.getByText("已收集 128 / 220 種")).toBeVisible();
+  await expect(page.getByText("已收集 128 / 229 種")).toBeVisible();
   expect(await readSave(page)).toEqual(save);
 });
 

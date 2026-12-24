@@ -44,6 +44,7 @@ import {
   RULES_V2 as R,
   SKILLS,
   PROPHET_EFFECTS,
+  STARTER_EFFECTS,
   tableKind,
 } from "./data";
 import { baseCharacter, copyNumber } from "./copies";
@@ -95,8 +96,10 @@ export const isAlive = (s: BattleState, id: CharacterId) => s.party[id].hp > 0;
 /** Jesus is with the team: any of his cards is standing. */
 export const jesusHere = (s: BattleState) => isAlive(s, "jesus") || isAlive(s, "jesusUR") || isAlive(s, "jesusCross") || isAlive(s, "jesusInfant") || isAlive(s, "jesusChild");
 const living = (s: BattleState) => s.lineup.filter((id) => isAlive(s, id));
+/** Any copy of one of these cards is standing in the line-up. */
+const standing = (s: BattleState, ...ids: BaseCharacterId[]) => living(s).some((id) => ids.includes(baseCharacter(id)));
 /** Allies the enemy can aim at: everyone standing except cards that never fall. */
-export const targetable = (s: BattleState) => living(s).filter((id) => !NEVER_FALLS.has(id) && !(id === "zacchaeus" && s.inTree));
+export const targetable = (s: BattleState) => living(s).filter((id) => !NEVER_FALLS.has(id) && !(id === "zacchaeus" && s.inTree) && !s.hidden.includes(id));
 /** The boss's action cycle for this stage and phase. */
 function cycleOf(s: BattleState): GoliathActionId[] {
   switch (s.stage) {
@@ -270,7 +273,7 @@ function checkDefeat(s: BattleState) {
   const waiting = s.tomb !== null || s.lazarus === "tomb" || s.dorcas === "asleep" || (s.riseAgain !== "unused" && s.riseAgain !== "ready" && s.riseAgain !== "used");
   // A card that never falls does not hold the line for the others, but a line-up of nothing else (the LORD alone) cannot be beaten.
   const onlyUnfalling = s.lineup.every((id) => NEVER_FALLS.has(id));
-  if (s.result === "ongoing" && targetable(s).length === 0 && !waiting && !onlyUnfalling) {
+  if (s.result === "ongoing" && targetable(s).length === 0 && !s.hidden.some((id) => isAlive(s, id)) && !waiting && !onlyUnfalling) {
     s.result = "defeat";
     log(s, "v2.log.defeat", "system");
   }
@@ -287,6 +290,8 @@ function damageAlly(s: BattleState, id: CharacterId, base: number, from: EnemyId
   if (!isAlive(s, id) || NEVER_FALLS.has(id)) return;
   // Zacchaeus up the sycamore tree is out of reach this turn (Luke 19:4).
   if (id === "zacchaeus" && s.inTree) return;
+  // The pursuers sought them throughout all the way, but found them not (Joshua 2:22).
+  if (s.hidden.includes(id)) return;
   // Whither thou goest, I will go (Ruth 1:16): Ruth takes the blows meant for the ally she covers.
   if (s.covered === id && id !== "ruth" && isAlive(s, "ruth")) {
     log(s, "v2.log.ruthCovers", "detail", { char: id });
@@ -482,6 +487,10 @@ export function skillDamage(s: BattleState, skill: SkillId, target?: EnemyId, wh
   const restored = skill === "profitable" && (isAlive(s, self("barnabas")) || isAlive(s, self("paul"))) ? R.profitableWith : 0;
   const mighty = skill === "mightyScriptures" && (isAlive(s, self("priscilla")) || isAlive(s, self("aquila"))) ? R.scripturesWithTeachers : 0;
   const base = (def.damage ?? 0) + giant + till + seed + stone + blessing + hands + withJesus + brothers + cup + weak + example + stir + taught + mighty + restored + (skill === "nowProfitable" && (isAlive(s, self("philemon")) || isAlive(s, self("paul"))) ? SKILLS.nowProfitable.damage! : 0)
+    // The starter cards: behind his shield; the sword of the LORD, and of Gideon (Judges 7:20); Rahab knows the way (Joshua 2:15).
+    + (skill === "longSpear" && s.party[caster].shield > 0 ? R.spearWithShield : 0)
+    + (skill === "breakPitchers" && standing(s, "gideon") ? R.pitchersWithGideon : 0)
+    + (skill === "passGuards" && standing(s, "rahab") ? R.guardsWithRahab : 0)
     // Philip findeth Nathanael (John 1:45).
     + (skill === "noGuile" && isAlive(s, self("philipApostle")) ? 20 : 0)
     + (skill === "downTabor" && isAlive(s, self("deborah")) ? 20 : 0)
@@ -555,6 +564,8 @@ export function mpCost(skill: SkillId): number {
 
 /** Heal or Shield a support skill gives before story bonuses; 0 for skills without an amount (Helper, Beguile). */
 export function baseSupportAmount(skill: SkillId): number {
+  const starter = STARTER_EFFECTS[skill];
+  if (starter) return starter.heal ?? starter.shield ?? starter.faith ?? starter.attack ?? starter.draw ?? 0;
   const effect = PROPHET_EFFECTS[skill];
   if (effect) return effect.heal ?? effect.shield ?? effect.faith ?? 0;
   if (skill === "heal") return R.healAmount;
@@ -1026,6 +1037,7 @@ export function createBattle(rng: Rng = Math.random, lineup: CharacterId[] = DEF
     seenUsed: false,
     riseAgain: "unused",
     inTree: false,
+    hidden: [],
     fourfoldUsed: false,
     spikenardUsed: false,
     lazarus: "ready",
@@ -1352,6 +1364,10 @@ function dryBonesFallen(s: BattleState): CharacterId[] {
 }
 
 export function skillTargetKind(skill: SkillId): TargetKind {
+  const starter = STARTER_EFFECTS[skill];
+  if (starter) return starter.to === "ally" || starter.to === "otherAlly" ? starter.to : "none";
+  if (skill === "malletBlow" || skill === "longSpear" || skill === "breakPitchers") return "enemy";
+  if (skill === "passGuards") return "anyEnemy";
   const effect = PROPHET_EFFECTS[skill];
   if (effect) return SKILLS[skill].damage ? "enemy" : effect.allies ? "none" : "ally";
   if (skill === "comeOut" || skill === "manOfWar" || skill === "allPower" || skill === "greatFlood" || skill === "captainsHorsemen" || skill === "mocked" || skill === "scorpions" || skill === "kingsSeal" || skill === "needWitness" || skill === "drivethFuriously" || skill === "hottestBattle" || skill === "threeDarts" || skill === "rashVow" || skill === "leftHanded" || skill === "exceedingWroth" || skill === "sling" || skill === "sword" || skill === "rebuke" || skill === "till" || skill === "offering" || skill === "faithOffering" || skill === "callOnLord" || skill === "harvest" || skill === "wrestle" || skill === "javelin" || skill === "sendMe" || skill === "stoneCut" || skill === "swordAndTrowel" || skill === "axe" || skill === "drawSword" || skill === "thunder" || skill === "boanerges" || skill === "gracePower" || skill === "swordOfSpirit" || skill === "stirUpGift" || skill === "tentRope" || skill === "centurionCommand" || skill === "mightyScriptures" || skill === "profitable" || skill === "nowProfitable" || skill === "pebble" || skill === "moneyBag" || skill === "twoHundredPence" || skill === "noGuile" || skill === "oneOfTwelve" || skill === "contendFaith" || skill === "zeal" || skill === "withEleven" || skill === "downTabor" || skill === "tentPeg" || skill === "saintsCome" || skill === "thisMountain" || skill === "fireInBones" || skill === "thouArtTheMan" || skill === "purgeIdols" || skill === "castGarment" || skill === "faithWorks" || skill === "saveThyself" || skill === "railedOn" || skill === "atThyWord" || skill === "pursued" || skill === "callOnBaal" || skill === "whereinStrength" || skill === "captainOfHost" || skill === "fiftyMen" || skill === "cunningHunter" || skill === "rentClothes" || skill === "insurrection" || skill === "heldGrudge" || skill === "gladius") return "enemy";
@@ -1563,7 +1579,7 @@ export function castSkill(state: BattleState, skill: SkillId, target?: Target, r
   s.party[caster].acted = true;
   // Against the Giant reads the Faith held before paying. Sling Stone flies over the shield into Goliath.
   // Taunt hits every enemy; other attacks hit their target (Sling Stone always the boss).
-  if (skill === "taunt" || skill === "sea" || skill === "timbrel" || skill === "jericho" || skill === "torches" || skill === "jawbone" || skill === "templeFire" || skill === "nineveh" || skill === "samaria" || skill === "prisonOpened" || skill === "spreadLetter" || skill === "commitSpirit" || skill === "hamansDecree" || skill === "sevenTimesHotter" || skill === "arrowVolley" || skill === "fencedCities" || skill === "strangeCensers" || skill === "troubleOfAchor" || skill === "ironChariots" || skill === "voiceOfGod" || skill === "notByMight") ENEMY_ORDER.filter((id) => enemyAlive(s, id)).forEach((id) => s.result === "ongoing" && hitEnemy(s, skill, id, caster));
+  if (skill === "taunt" || skill === "sea" || skill === "timbrel" || skill === "jericho" || skill === "torches" || skill === "jawbone" || skill === "templeFire" || skill === "nineveh" || skill === "samaria" || skill === "prisonOpened" || skill === "spreadLetter" || skill === "commitSpirit" || skill === "hamansDecree" || skill === "sevenTimesHotter" || skill === "arrowVolley" || skill === "fencedCities" || skill === "strangeCensers" || skill === "troubleOfAchor" || skill === "ironChariots" || skill === "voiceOfGod" || skill === "notByMight" || skill === "trumpetShout") ENEMY_ORDER.filter((id) => enemyAlive(s, id)).forEach((id) => s.result === "ongoing" && hitEnemy(s, skill, id, caster));
   else if (def.damage) hitEnemy(s, skill, skill === "slingStone" || skill === "starsFought" || skill === "pillars" || skill === "hannahSong" || skill === "carmel" || skill === "greatLight" || skill === "myLord" ? bossOf(s) : (target as EnemyId), caster);
   s.energy.faith -= pay.faith;
   s.energy.attack -= pay.attack;
@@ -1581,6 +1597,40 @@ export function castSkill(state: BattleState, skill: SkillId, target?: Target, r
     else s.party[caster].mp -= mpCost(skill);
   }
   if (pay.faith && def.kind !== "faith") log(s, "v2.log.faithSpent", "detail", { n: pay.faith });
+
+  if (skill === "trumpetShout") living(s).forEach((id) => (s.party[id].shaken = false));
+  const starter = STARTER_EFFECTS[skill];
+  if (starter) {
+    log(s, "v2.log.prophetSupport", "player", { char: caster, skill });
+    const recipients = starter.to === "all" ? living(s) : starter.to === "self" ? [caster] : [target as CharacterId];
+    for (const id of recipients) {
+      const c = s.party[id];
+      // The midwives saved the men children alive (Exodus 1:17): whoever is weakest is covered as well.
+      const weak = skill === "savedAlive" && c.hp <= MAX_HP[id] / 2;
+      if (starter.cleanse) c.shaken = false;
+      if (starter.heal) {
+        const healed = Math.min(starter.heal, MAX_HP[id] - c.hp);
+        c.hp += healed;
+        log(s, "v2.log.heal", "detail", { char: id, n: healed, hp: c.hp, max: MAX_HP[id] });
+      }
+      const shield = (starter.shield ?? 0) + (weak ? R.savedAliveShield : 0) + (skill === "repairBreaches" && c.shield > 0 ? R.repairShielded : 0);
+      if (shield) addShield(s, id, shield);
+      if (starter.faith) {
+        const n = gainFaith(s, id, starter.faith + (skill === "tabernacleService" && standing(s, "moses", "mosesSinai", "aaron") ? R.serviceWithMoses : 0));
+        log(s, "v2.log.starterFaith", "detail", { char: id, n });
+      }
+      if (starter.attack) {
+        const n = gainAttack(s, id, starter.attack + (skill === "ramsHorns" && standing(s, "joshua") ? R.hornsWithJoshua : 0));
+        log(s, "v2.log.starterAttack", "detail", { char: id, n });
+      }
+    }
+    if (starter.cleanseAll) living(s).forEach((id) => (s.party[id].shaken = false));
+    if (skill === "hideInMountain") {
+      s.hidden.push(caster);
+      log(s, "v2.log.hidden", "detail", { char: caster });
+    }
+    if (starter.draw) draw(s, starter.draw + (skill === "gatherByEating" && s.hand.length <= R.gatherLowHand ? 1 : 0), rng);
+  }
 
   const prophetEffect = PROPHET_EFFECTS[skill];
   if (prophetEffect && !def.damage) {
@@ -4740,6 +4790,7 @@ export function startNextTurn(state: BattleState, rng: Rng = Math.random, drawCo
   s.cordReady = false;
   s.covered = null;
   s.inTree = false;
+  s.hidden = [];
   // To obey is better than sacrifice (1 Samuel 15:22).
   if (s.markLeft) {
     s.markLeft = false;

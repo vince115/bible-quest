@@ -9,7 +9,7 @@ import type { BaseCharacterId, CharacterId, Element } from "@/game/v2/types";
 import { baseCharacter } from "@/game/v2/copies";
 import { useT } from "@/game/locale";
 import { CardFrame, type Ornament } from "./CardFrame";
-import { figureOnFace, frameFigure, type Figure } from "./framing";
+import { figureOnFace, frameFigure, wholeFrame, type Figure } from "./framing";
 import { Foil } from "./HoloCard";
 import { CARD_RARITY, RARITY, type Rarity } from "./rarity";
 import { ElementIcon } from "./ElementIcon";
@@ -20,11 +20,25 @@ import { PoolModeContext } from "./PoolModeContext";
 
 export const ELEMENTS: Element[] = ["metal", "wood", "water", "fire", "earth", "light", "dark"];
 const PORTRAIT: Record<BaseCharacterId, string> = {
+israelShepherd: "🐏", israelCraftsman: "🔨", israelWarrior: "🛡️", mannaGatherer: "🍞", levite: "⛺", hornPriest: "📯", gideonWarrior: "🏺", hebrewMidwife: "👶", jerichoSpy: "🕵️",
 hosea: "🌿", joel: "🌧️", amos: "🐑", obadiah: "⛰️", micah: "🤲", nahum: "🌩️", habakkuk: "🌅", zephaniah: "🕯️", haggai: "🧱", zechariahProphet: "🫒", malachi: "☀️", david: "🪨", samuel: "📜", jonathan: "🤝", adam: "🌳", eve: "🌸", cain: "🌾", abel: "🐑", seth: "🌱", noah: "🌈", abraham: "⭐", isaac: "🪵", jacob: "🪜", joseph: "🌾", moses: "🔥", aaron: "💎", miriam: "🪘", mosesSinai: "📜", joshua: "⚔️", rahab: "🧶", deborah: "🌴", gideon: "🔦", samson: "💪", ruth: "🌾", naomi: "🏠", boaz: "🌾", hannah: "🙏", saul: "👑", abigail: "🧺", solomon: "📜", elijah: "🐦‍⬛", elisha: "🧥", jonah: "🐋", isaiah: "🔥", esther: "👑", daniel: "🦁", nehemiah: "🧱", zechariah: "📝", mary: "🕊️", josephNaz: "🪚", johnBaptist: "🌊", jesus: "✝️", jesusUR: "✝️", peter: "🎣", andrew: "🐟", johnApostle: "⚡", matthew: "🪙", jamesZeb: "⛵", thomas: "✋", maryMagdalene: "🌿", martha: "🍞", zacchaeus: "🌳", maryBethany: "🏺", lazarus: "🪨", stephen: "😇", philip: "📜", paul: "✉️", barnabas: "🤝", silas: "🎶", timothy: "📖", lydia: "🟪", priscilla: "⛺", eli: "🪔", aquila: "🪢", dorcas: "🧵", cornelius: "🛡️", apollos: "📜", phoebe: "✉️", luke: "⚕️", johnMark: "🦁", titus: "🏛️", philemon: "🚪", onesimus: "🎒", nicodemus: "🌙", samaritan: "🏺", simeon: "👶", anna: "🕯️", loavesBoy: "🧺", judas: "💰", philipApostle: "👉", nathanael: "🌳", jamesAlph: "🤲", thaddaeus: "❓", simonZealot: "🔥", matthias: "🎲", elizabeth: "🤰", mordecai: "🚪", sarah: "😄", rebekah: "🏺", rachel: "🐑", barak: "⛰️", jael: "⛺", josephArimathea: "🪨", ananias: "👁️", threeFriends: "🔥", job: "🌾", enoch: "🚶", melchizedek: "🍞", caleb: "⛰️", jeremiah: "🌸", ezekiel: "🦴", ezra: "📜", nathan: "👉", hezekiah: "✉️", josiah: "📖", magi: "⭐", shepherds: "🐑", bartimaeus: "👁️", centurion: "🪖", jairus: "🙏", simonCyrene: "✝️", thief: "🕊️", jamesJust: "👂", mockingThief: "😠", jesusCross: "✝️", widow: "🪙", fisherman: "🎣", fourFriends: "🛏️", goodSamaritan: "🫒", zarephath: "🫓", shunammite: "🛏️", naaman: "🌊", maid: "🧺", bathsheba: "👑", mephibosheth: "🍞", sheba: "💎", leah: "🌾", esau: "🏹", hagar: "💧", lot: "🧂", jochebed: "🧺", pharaohDaughter: "👶", jethro: "⛺", zipporah: "🐑", loisEunice: "📜", balaam: "🫏", legionFreed: "🌊", prodigal: "🏠", ethiopian: "📜", johnPatmos: "🏝️", ehud: "🗡️", jephthah: "🛡️", joab: "⚔️", uriah: "🛡️", cyrus: "📜", zerubbabel: "🧱", vashti: "👑", michal: "🪢", jehu: "🏇", canaanite: "🍞", richRuler: "💎", cleopas: "🔥", malchus: "👂", jailer: "🔑", rhoda: "🚪", noahFamily: "🚢", terah: "🐪", hiramKing: "🪵", hiramSmith: "🔨", artaxerxes: "📜", sanballat: "😏", jesusInfant: "🌟", jesusChild: "🏡", templeTeachers: "🕍", chiefPriests: "📜", augustus: "🏛️", galileeWomen: "🏺", pharaoh: "𓂀", charioteer: "🐎", jezebel: "👑", baalProphet: "🗿", haman: "💍", delilah: "✂️", nebuchadnezzar: "🔥", ahab: "🍇", absalom: "💇", sapphira: "💰", pilate: "⚖️", caiaphas: "🕯️", herod: "𥥻", barabbas: "⛓️", herodias: "🍷", romanSoldier: "🛡️", romanSpearman: "🔱", romanArcher: "🏹", romanCavalry: "🐎", romanCenturion: "⚜️", sennacherib: "🦁", belshazzar: "🍷", korah: "🔥", achan: "🪙", sisera: "🛞", herodGreat: "👑", simonMagus: "💰", herodAgrippa: "🎭", jeroboam: "🐂", rehoboam: "🦂", zedekiah: "🌃", darius: "🦁", ahasuerus: "🪄", ninevehKing: "🧎", shipmaster: "⚓", gehazi: "🧥", archerP: "🏹", bearerP: "🛡️", goliathP: "🗿", serpentP: "🐍", father: "☀️", holySpirit: "🕊️", gabriel: "📯", michael: "⚔️", satanDisguised: "🎭", satan: "😈" };
 const CARD_NO: Record<BaseCharacterId, string> = {
+israelShepherd: "185", israelCraftsman: "186", israelWarrior: "187", mannaGatherer: "188", levite: "189", hornPriest: "190", gideonWarrior: "191", hebrewMidwife: "192", jerichoSpy: "193",
 hosea: "174", joel: "175", amos: "176", obadiah: "177", micah: "178", nahum: "179", habakkuk: "180", zephaniah: "181", haggai: "182", zechariahProphet: "183", malachi: "184", david: "001", samuel: "002", jonathan: "003", adam: "004", eve: "005", cain: "006", abel: "007", seth: "153", noah: "008", abraham: "009", isaac: "010", jacob: "011", joseph: "012", moses: "013", aaron: "014", miriam: "015", mosesSinai: "016", joshua: "017", rahab: "018", deborah: "019", gideon: "020", samson: "021", ruth: "022", naomi: "023", boaz: "024", hannah: "025", saul: "026", abigail: "027", solomon: "028", elijah: "029", elisha: "030", jonah: "031", isaiah: "032", esther: "033", daniel: "034", nehemiah: "035", zechariah: "036", mary: "037", josephNaz: "038", johnBaptist: "039", jesus: "040", jesusUR: "041", peter: "042", andrew: "043", johnApostle: "044", matthew: "045", jamesZeb: "046", thomas: "047", maryMagdalene: "048", martha: "049", zacchaeus: "050", maryBethany: "051", lazarus: "052", stephen: "053", philip: "054", paul: "055", barnabas: "056", silas: "057", timothy: "058", lydia: "059", priscilla: "060", eli: "061", aquila: "062", dorcas: "063", cornelius: "064", apollos: "065", phoebe: "066", luke: "067", johnMark: "068", titus: "069", philemon: "070", onesimus: "071", nicodemus: "072", samaritan: "073", simeon: "074", anna: "075", loavesBoy: "076", judas: "077", philipApostle: "078", nathanael: "079", jamesAlph: "080", thaddaeus: "081", simonZealot: "082", matthias: "083", elizabeth: "084", mordecai: "085", sarah: "086", rebekah: "087", rachel: "088", barak: "089", jael: "090", josephArimathea: "091", ananias: "092", threeFriends: "093", job: "094", enoch: "095", melchizedek: "096", caleb: "097", jeremiah: "098", ezekiel: "099", ezra: "100", nathan: "101", hezekiah: "102", josiah: "103", magi: "104", shepherds: "105", bartimaeus: "106", centurion: "107", jairus: "108", simonCyrene: "109", thief: "110", jamesJust: "111", jesusCross: "112", widow: "113", fisherman: "114", fourFriends: "115", goodSamaritan: "116", zarephath: "117", shunammite: "118", naaman: "119", maid: "120", bathsheba: "121", mephibosheth: "122", sheba: "123", leah: "124", esau: "125", hagar: "126", lot: "127", jochebed: "128", pharaohDaughter: "129", jethro: "130", zipporah: "131", loisEunice: "132", balaam: "133", legionFreed: "134", prodigal: "135", ethiopian: "136", johnPatmos: "137", ehud: "138", jephthah: "139", joab: "140", uriah: "141", cyrus: "142", zerubbabel: "143", vashti: "144", michal: "145", jehu: "146", canaanite: "147", richRuler: "148", cleopas: "149", malchus: "150", jailer: "151", rhoda: "152", noahFamily: "160", terah: "161", hiramKing: "162", hiramSmith: "163", artaxerxes: "164", jesusInfant: "165", jesusChild: "166", templeTeachers: "167", augustus: "168", galileeWomen: "169", darius: "170", ahasuerus: "171", ninevehKing: "172", shipmaster: "173", archerP: "E03", bearerP: "E02", goliathP: "E01", serpentP: "E04", mockingThief: "E05", pharaoh: "E06", charioteer: "E07", jezebel: "E08", baalProphet: "E09", haman: "E10", delilah: "E11", nebuchadnezzar: "E12", ahab: "E13", absalom: "E14", sapphira: "E15", pilate: "E16", caiaphas: "E17", herod: "E18", barabbas: "E19", herodias: "E20", romanSoldier: "E21", romanSpearman: "E22", romanArcher: "E23", romanCavalry: "E24", romanCenturion: "E25", sennacherib: "E26", belshazzar: "E27", korah: "E28", achan: "E29", sisera: "E30", herodGreat: "E31", simonMagus: "E32", herodAgrippa: "E33", gehazi: "E34", sanballat: "E35", chiefPriests: "E36", jeroboam: "E37", rehoboam: "E38", zedekiah: "E39", father: "154", holySpirit: "155", gabriel: "156", michael: "157", satanDisguised: "158", satan: "159" };
+/** The starter cards' pictures are upright, 928×1152. */
+const STARTER_ASPECT = 928 / 1152;
 /** Card illustrations in /public/cards and where the figure stands in each (see framing.ts). */
 const ART: Partial<Record<BaseCharacterId, { src: string; figure: Figure }>> = {
+  // The starter cards: upright pictures, shown with the whole figure (feet included) above the text.
+  israelShepherd: { src: "/cards/israelShepherd.jpg", figure: { cx: 0.47, head: 0.168, feet: 0.932, whole: STARTER_ASPECT } },
+  israelCraftsman: { src: "/cards/israelCraftsman.jpg", figure: { cx: 0.465, head: 0.105, feet: 0.957, at: 0.43, whole: STARTER_ASPECT } },
+  israelWarrior: { src: "/cards/israelWarrior.jpg", figure: { cx: 0.47, head: 0.18, feet: 0.957, at: 0.45, whole: STARTER_ASPECT } },
+  mannaGatherer: { src: "/cards/mannaGatherer.jpg", figure: { cx: 0.5, head: 0.27, feet: 0.815, whole: STARTER_ASPECT } },
+  levite: { src: "/cards/levite.jpg", figure: { cx: 0.47, head: 0.12, feet: 0.945, at: 0.45, whole: STARTER_ASPECT } },
+  hornPriest: { src: "/cards/hornPriest.jpg", figure: { cx: 0.41, head: 0.12, feet: 0.918, at: 0.36, whole: STARTER_ASPECT } },
+  gideonWarrior: { src: "/cards/gideonWarrior.jpg", figure: { cx: 0.48, head: 0.127, feet: 0.925, at: 0.5, whole: STARTER_ASPECT } },
+  hebrewMidwife: { src: "/cards/hebrewMidwife.jpg", figure: { cx: 0.495, head: 0.088, feet: 0.967, whole: 1 } },
+  jerichoSpy: { src: "/cards/jerichoSpy.jpg", figure: { cx: 0.4, head: 0.235, feet: 0.795, at: 0.4, whole: STARTER_ASPECT } },
   hosea: { src: "/cards/hosea.jpg", figure: { cx: 0.5, head: 0.12, feet: 0.97 } },
   joel: { src: "/cards/joel.jpg", figure: { cx: 0.5, head: 0.11, feet: 0.92 } },
   amos: { src: "/cards/amos.jpg", figure: { cx: 0.5, head: 0.09, feet: 0.95 } },
@@ -429,6 +443,39 @@ function Body({ id, compact, rarity }: { id: CharacterId; compact?: boolean; rar
 const PARALLAX_ZOOM = 1.08;
 const shift = (k: number) => `translate(calc((50% - var(--px, 50%)) * ${k}), calc((50% - var(--py, 50%)) * ${k * 0.75})) scale(${PARALLAX_ZOOM})`;
 
+/**
+ * A picture shown with its whole figure standing above the text. That makes it narrower than the face, so its mirror
+ * image carries on past each edge: the scene continues without a seam, and only the outermost half per cent (a darker rim) is left out.
+ */
+function WholeArt({ src, alt, figure }: { src: string; alt: string; figure: Figure }) {
+  const f = wholeFrame(figure);
+  return (
+    <>
+      {[0, -1, 1].flatMap((row) =>
+        [0, -1, 1].map((col) => {
+          const left = f.left + col * f.width;
+          const top = f.top + row * f.height;
+          if (left >= 1 || left + f.width <= 0 || top >= 1 || top + f.height <= 0) return null;
+          const main = row === 0 && col === 0;
+          return (
+            <div
+              key={`${row},${col}`}
+              aria-hidden={!main}
+              className="absolute overflow-hidden"
+              // A hair larger than its place on every side, so no line shows between a picture and its mirror image.
+              style={{ left: `${left * 100 - 0.4}%`, top: `${top * 100 - 0.4}%`, width: `${f.width * 100 + 0.8}%`, height: `${f.height * 100 + 0.8}%`, transform: `scale(${col ? -1 : 1}, ${row ? -1 : 1})` }}
+            >
+              <CardPicture src={src} alt={main ? alt : ""} style={{ transform: "scale(1.012)" }} />
+            </div>
+          );
+        }),
+      )}
+      {/* Fades the mirror image out below the feet, where the text is. */}
+      <div aria-hidden className="absolute inset-x-0 bottom-0 top-[61%] bg-gradient-to-b from-transparent via-amber-50/85 via-25% to-amber-50" />
+    </>
+  );
+}
+
 function ParallaxArt({ src, alt, figure }: { src: string; alt: string; figure: Figure }) {
   const f = figureOnFace(figure);
   const cut = `radial-gradient(ellipse 21% ${((f.bottom - f.top) / 2) * 115}% at ${f.x * 100}% ${((f.top + f.bottom) / 2) * 100}%, #000 0 68%, transparent 100%)`;
@@ -468,7 +515,9 @@ export function CharacterCardFace({ id: shown, ornament, rarity: printed }: { id
         {/* overflow-clip, not hidden: the zoomed art spills past the face, and a hidden box can still be scrolled (by focus or scrollIntoView), which would lift the whole face. */}
         <div className="relative h-full overflow-clip rounded-[0.6%]">
           {/* Only UR gets the 2.5D parallax; the rest show the picture flat. */}
-          {rarity === "UR" || rarity === "GR" ? (
+          {art.figure.whole ? (
+            <WholeArt src={art.src} alt={t(`char.${id}.name`)} figure={art.figure} />
+          ) : rarity === "UR" || rarity === "GR" ? (
             <ParallaxArt src={art.src} alt={t(`char.${id}.name`)} figure={art.figure} />
           ) : (
             <CardPicture src={art.src} alt={t(`char.${id}.name`)} style={frameFigure(art.figure)} />

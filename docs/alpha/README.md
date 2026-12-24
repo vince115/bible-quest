@@ -3,6 +3,7 @@
 - [主線推薦隊伍](lineups.md) 已實作
 - [過紅海專屬牌庫](deck-red-sea.md) 不採用，維持共用牌庫
 - [GR 收藏成就](gr-achievements.md) 已實作
+- [初階卡牌擴充](starter-cards.md) 已實作
 - [自動戰鬥儲能策略研究](auto-battle.md) **待確認**
 - [P8／P9 測試報告](test-report.md)
 - [戰鬥平衡盤點與提案](balance.md)
