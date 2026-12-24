@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CAMPAIGN } from "../game/v3/campaign";
 import { translate } from "../game/i18n";
-import { autoBattle, fastAndRepeatable, fight, readSave, withSave } from "./helpers";
+import { autoBattle, fastAndRepeatable, fight, press, readSave, withSave } from "./helpers";
 
 const LINEUPS_KEY = "bible-quest-lineups";
 const ALL_CLEARED = Object.fromEntries(CAMPAIGN.map((s) => [s.id, 1]));
@@ -21,10 +21,11 @@ const cardSwitch = (page: Page, id: string) =>
     .nth(CAMPAIGN.find((s) => s.pool.includes(id as never) && page.url().endsWith(`/${s.id}`))!.pool.indexOf(id as never))
     .getByRole("button", { name: /^(留守|✓ 出戰)$/ });
 
-const toBattle = (page: Page) => page.getByRole("button", { name: /^(出戰|單挑出戰)$/ }).click();
+const toBattle = (page: Page) => press(page.getByRole("button", { name: /^(出戰|單挑出戰)$/ }));
 const inBattle = (page: Page) => expect(page.getByRole("button", { name: /結束回合/ })).toBeVisible();
 
 test("every stage first offers its own recommended party, whatever was played before", async ({ page }) => {
+  test.slow(); // nine stages, one after another
   await withSave(page, EVERYTHING_OPEN);
   for (const stage of CAMPAIGN) {
     await page.goto(`/campaign/${stage.id}`);
@@ -39,7 +40,7 @@ test("Noah is in the party when the ark is reached straight from Eden", async ({
   await fastAndRepeatable(page);
   await page.goto("/campaign/eden");
   await fight(page, "第一輪結束");
-  await page.getByRole("button", { name: /進入第二輪/ }).click();
+  await press(page.getByRole("button", { name: /進入第二輪/ }));
   await autoBattle(page);
   await expect(page.getByRole("heading", { name: "勝利", exact: true })).toBeVisible({ timeout: 60_000 });
   await page.getByRole("link", { name: /下一關/ }).click(); // no page load in between
@@ -50,15 +51,15 @@ test("Noah is in the party when the ark is reached straight from Eden", async ({
 test("each stage remembers its own party, also after a reload", async ({ page }) => {
   await withSave(page, EVERYTHING_OPEN);
   await page.goto("/campaign/eden");
-  await cardSwitch(page, "seth").click();
-  await cardSwitch(page, "cain").click();
+  await press(cardSwitch(page, "seth"));
+  await press(cardSwitch(page, "cain"));
   await expectParty(page, ["adam", "eve", "cain"]);
   await toBattle(page);
   await inBattle(page);
 
   await page.goto("/campaign/ark");
   await expectParty(page, ["noah", "enoch", "seth"]);
-  await cardSwitch(page, "enoch").click();
+  await press(cardSwitch(page, "enoch"));
   await toBattle(page);
   await inBattle(page);
 
@@ -70,11 +71,11 @@ test("each stage remembers its own party, also after a reload", async ({ page })
   await expectParty(page, ["noah", "seth"]);
 
   // One button brings the recommended party back; it counts once it goes to battle.
-  await page.getByRole("button", { name: "使用推薦隊伍" }).click();
+  await press(page.getByRole("button", { name: "使用推薦隊伍" }));
   await expectParty(page, ["noah", "enoch", "seth"]);
   await page.reload();
   await expectParty(page, ["noah", "seth"]);
-  await page.getByRole("button", { name: "使用推薦隊伍" }).click();
+  await press(page.getByRole("button", { name: "使用推薦隊伍" }));
   await toBattle(page);
   await inBattle(page);
   await page.reload();
@@ -84,9 +85,9 @@ test("each stage remembers its own party, also after a reload", async ({ page })
 test("any party of the pool may still go, down to David alone", async ({ page }) => {
   await withSave(page, EVERYTHING_OPEN);
   await page.goto("/campaign/goliath");
-  for (const id of ["jonathan", "samuel"]) await cardSwitch(page, id).click();
+  for (const id of ["jonathan", "samuel"]) await press(cardSwitch(page, id));
   await expectParty(page, ["david"]);
-  await page.getByRole("button", { name: "單挑出戰" }).click();
+  await press(page.getByRole("button", { name: "單挑出戰" }));
   await inBattle(page);
   await page.reload();
   await expectParty(page, ["david"]);
@@ -107,7 +108,7 @@ test("the own-cards challenge and the campaign do not mix their parties", async 
   await withSave(page, { ...EVERYTHING_OPEN, collection: { adam: 2, cain: 1, david: 1 } });
   await page.goto("/battle-v3");
   await expectParty(page, ["david"]);
-  await page.getByRole("button", { name: "留守", exact: true }).first().click();
+  await press(page.getByRole("button", { name: "留守", exact: true }).first());
   const own = await party(page);
   expect(own).toHaveLength(2);
   await toBattle(page);

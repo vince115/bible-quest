@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 const SAVE_KEY = "bible-quest-campaign";
 
@@ -44,14 +44,35 @@ export async function fastAndRepeatable(page: Page, seed = 1) {
   }, seed);
 }
 
+/**
+ * Clicks a button once it can be used, without waiting for it to hold still first. On CI, WebKit has no graphics card and
+ * paints a screen full of foil cards about once a second: that wait alone took 11 s for one click.
+ */
+export async function press(button: Locator, timeout?: number) {
+  await expect(button).toBeEnabled({ timeout });
+  // A forced click does not check what it lands on: bring the button out from under the header, and check that here.
+  await expect
+    .poll(
+      () =>
+        button.evaluate((el) => {
+          el.scrollIntoView({ block: "center", behavior: "instant" });
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        }),
+      { message: "nothing covers the button", timeout },
+    )
+    .toBe(true);
+  await button.click({ force: true, timeout });
+}
+
 /** Lets auto battle play the battle on screen to its end. */
 export async function autoBattle(page: Page) {
-  await page.getByRole("button", { name: "自動戰鬥", exact: false }).first().click();
+  await press(page.getByRole("button", { name: "自動戰鬥", exact: false }).first());
 }
 
 /** Sends the line-up on screen to battle and plays until the result panel shows `title`. */
 export async function fight(page: Page, title: string) {
-  await page.getByRole("button", { name: "出戰", exact: true }).click();
+  await press(page.getByRole("button", { name: "出戰", exact: true }));
   await autoBattle(page);
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible({ timeout: 60_000 });
 }

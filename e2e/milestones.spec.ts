@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CARD_RARITY } from "../components/cards/rarity";
 import { COLLECTIBLE } from "../game/v3/gacha";
-import { autoBattle, fastAndRepeatable, readSave, withSave } from "./helpers";
+import { autoBattle, fastAndRepeatable, press, readSave, withSave } from "./helpers";
 
 const PLAIN = COLLECTIBLE.filter((id) => CARD_RARITY[id] !== "GR");
 const own = (n: number) => Object.fromEntries(PLAIN.slice(0, n).map((id) => [id, 1]));
@@ -40,14 +40,14 @@ test("an old save past the milestones takes each GR card once, and a double clic
 test("the GR card arrives on screen and cannot be thrown away", async ({ page }) => {
   await withSave(page, { ...base, collection: own(40) });
   await page.goto("/collection");
-  await claimButton(page, 40).click();
+  await press(claimButton(page, 40));
   const arrival = page.getByRole("dialog");
   await expect(arrival).toContainText("聖靈");
   await arrival.click();
   await expect(arrival).toHaveCount(0);
 
-  await page.getByRole("tab", { name: /^GR/ }).click();
-  await page.getByRole("button", { name: "放大檢視" }).click();
+  await press(page.getByRole("tab", { name: /^GR/ }));
+  await press(page.getByRole("button", { name: "放大檢視" }));
   await expect(page.getByText("GR 卡不能丟棄")).toBeVisible();
   await expect(page.getByRole("button", { name: "丟棄", exact: true })).toHaveCount(0);
 });
@@ -60,10 +60,10 @@ test("two tabs cannot both take the same reward", async ({ page, context }) => {
   await expect(claimButton(page, 40)).toBeVisible();
   const other = await context.newPage();
   await other.goto("/collection");
-  await claimButton(other, 40).click();
+  await press(claimButton(other, 40));
   await expect.poll(() => milestones(other)).toEqual([40]);
 
-  await claimButton(page, 40).click(); // still offered here, but the save says otherwise
+  await press(claimButton(page, 40)); // still offered here, but the save says otherwise
   await expect(row(page, 40)).toContainText("已領取");
   expect((await readSave(page))!.collection.holySpirit).toBe(1);
   expect(await milestones(page)).toEqual([40]);
@@ -81,11 +81,11 @@ test("the own-cards challenge takes one GR card: another one is swapped in", asy
   await expect.poll(places).toEqual(["大衛", "耶穌"].sort()); // a remembered party from elsewhere is cut down too
   const cards = page.locator("div.grid.grid-cols-3 > div");
   for (const name of ["聖靈", "耶和華"]) {
-    await cards.filter({ has: page.getByRole("img", { name, exact: true }) }).getByRole("button", { name: "留守", exact: true }).click();
+    await press(cards.filter({ has: page.getByRole("img", { name, exact: true }) }).getByRole("button", { name: "留守", exact: true }));
     await expect.poll(places).toEqual(["大衛", name].sort());
   }
   await expect(page.getByRole("button", { name: "多帶一張" })).toHaveCount(0);
-  await page.getByRole("button", { name: "出戰", exact: true }).click();
+  await press(page.getByRole("button", { name: "出戰", exact: true }));
   await autoBattle(page);
   await expect(page.getByRole("heading", { name: /^(勝利|戰敗)$/ })).toBeVisible({ timeout: 60_000 });
 });
