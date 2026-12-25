@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 import { readSave, withSave } from "./helpers";
 
 const SAVE = { cleared: { eden: 2, ark: 1 }, collection: { adam: 2, noah: 1 }, history: [{ card: "adam", stage: "eden", at: 1760000000000 }], points: 1250 };
@@ -18,14 +18,19 @@ test("a save moves to another browser through a file, and nothing is sent anywhe
   await page.goto("/save");
   await expect(page.getByText("都可能遺失進度")).toBeVisible();
   await expect(page.getByRole("banner").getByText("1250")).toBeVisible();
+  // Anything that carries content, or goes to another site. (Next.js asks the game's own site for its pages.)
   const sent: string[] = [];
-  page.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
+  const home = new URL(page.url()).origin;
+  const note = (r: Request) => {
+    if (r.url().startsWith("http") && (r.postData() !== null || new URL(r.url()).origin !== home)) sent.push(`${r.method()} ${r.url()}`);
+  };
+  page.on("request", note);
   const text = await download(page);
   expect(JSON.parse(text)).toMatchObject({ format: "bible-quest-save", schema: 1, data: { progress: SAVE } });
 
   const context = await browser.newContext({ locale: "zh-TW" });
   const other = await context.newPage();
-  other.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
+  other.on("request", note);
   await other.goto("/save");
   await expect(other.getByRole("banner").getByText("500")).toBeVisible();
   await pick(other, text);
