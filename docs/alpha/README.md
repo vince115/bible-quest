@@ -10,7 +10,7 @@
 - [存檔備份與還原](save-backup.md) 已實作
 - [戰鬥中斷保護](battle-interruption.md) 已實作
 - [減少動態效果](reduced-motion.md) 已實作
-- [戰場透視實驗](battlefield-perspective.md) 待選版本
+- [戰場透視實驗](battlefield-perspective.md) 已選 V2，待整合
 - [測試報告](test-report.md)
 - [戰鬥平衡盤點與提案](balance.md)
 - [抽卡、掉落與 GR 卡提案](economy.md)
@@ -29,6 +29,7 @@
 - 2026-12-25：接受九張初階卡牌的技能與數值，以及王國卡包開始出 N 卡。GR 門檻維持 40／80／120 種。
 - 2026-12-25：卡池以 229 張凍結，Alpha 期間不再加卡。
 - 2026-12-25：自動戰鬥採用策略 B，接受過紅海、耶利哥城、迦密山平均短於 3 回合。已實作。
+- 2026-12-25：戰場透視採用 V2 平衡微透視。正式戰鬥畫面另開 PR 整合，看過實際畫面後再合併。
 
 ## 待你決定
 
@@ -38,7 +39,6 @@
 | 2 | 2026-10-12 當時的 Suno 方案 | staging 公開前要確認 | 本頁「配樂」 |
 | 3 | iPhone 與 Android 實機檢查 | 部署 staging 後進行 | [P12 計畫](p12-plan.md) |
 | 4 | 真人試玩：難度與教學是否好懂 | 5–8 位沒玩過的人 | [P12 計畫](p12-plan.md) |
-| 5 | 戰場透視版本：V0、V1、V2 或 V3 | V2 | [戰場透視實驗](battlefield-perspective.md) |
 
 ## 相依套件漏洞
 
