@@ -35,7 +35,7 @@ import { ACHIEVEMENTS, useAchievementStore, type AchievementId } from "@/game/v3
 import { baseCharacter, copyNumber, copyOf } from "@/game/v2/copies";
 import { MAX_LINEUP, ROW, SLOTS, arrange, boardBlockReason, boardSkillTargets, canDrawOnBoard, canMove, isDuel, leader, slotOf, type Board, type Slots } from "@/game/v3/engine";
 import { savedSpeed, useBattleV3Store } from "@/game/v3/store";
-import { COPY_LIMIT } from "@/game/v3/gacha";
+import { CLEAR_POINTS, COPY_LIMIT } from "@/game/v3/gacha";
 import { CAMPAIGN, STAGE_ART, campaignStage, isUnlocked, nextStage, stageBgm, stageOfBattle, type CampaignStage, type CampaignStageId } from "@/game/v3/campaign";
 import { OWN_GR_LIMIT, isGR, lineupPlace, usableLineup, useLineupStore } from "@/game/v3/lineups";
 import { freeModePool, ownedPool, useProgressStore } from "@/game/v3/progress";
@@ -60,6 +60,8 @@ import { battleDeltas } from "@/game/v3/battleFx";
 import { BattleFxContext, FxNumbers, usePopups, useHitShake, useStrikeLunge } from "./BattleFx";
 import { sfxEvents } from "@/game/v3/sfxEvents";
 import { button, chip } from "@/components/ui/buttons";
+import { GuideTip } from "@/components/ui/GuideTip";
+import { battleTip, doneInBattle, useGuideStore } from "@/game/v3/guide";
 
 type T = ReturnType<typeof useT>;
 /** A skill waiting for its target; `basic` is the tabletop rules' free basic attack (made by that character) instead of a skill. */
@@ -1180,6 +1182,11 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
               {t("v3.lineup.recommended")}
             </button>
           )}
+          {campaign ? (
+            <GuideTip step="lineup" params={{ n: max }} className="mx-auto mt-3 max-w-md" />
+          ) : (
+            copies && loaded && pool.length > 0 && <GuideTip step="own" className="mx-auto mt-3 max-w-md" />
+          )}
         </div>
 
       {/* Stage (free mode only; a campaign stage fixes it) */}
@@ -1492,6 +1499,17 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
+  // The first-steps guide: what the player has done needs no tip, and the tip for now stands in the middle of the table.
+  const guideSeen = useGuideStore((st) => st.seen);
+  const guideOn = useGuideStore((st) => st.status === "active");
+  useEffect(() => {
+    if (!guideOn) return;
+    const { see } = useGuideStore.getState();
+    if (campaign) see("start");
+    if (!board) return;
+    see(campaign ? "lineup" : "own", ...doneInBattle(board), ...(auto ? (["auto"] as const) : []));
+  }, [guideOn, board, auto, campaign]);
+  const tip = guideOn && board && !auto && !resolving ? battleTip(board, guideSeen) : null;
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [b?.log.length, showLog]);
@@ -1657,6 +1675,8 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
                   ✕ {t("v2.ui.cancel")}
                 </button>
               </span>
+            ) : tip ? (
+              <GuideTip key={tip} step={tip} small params={{ n: R.table.attachPerTurn }} />
             ) : lastHit ? (
               t(lastHit.key, lastHit.params)
             ) : !b.hand.length && canDrawOnBoard(board) ? (
@@ -2112,6 +2132,7 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
               </div>
             </ResultNote>
           )}
+          {drop && !inHell && <GuideTip step="reward" params={CLEAR_POINTS} className="mt-4" />}
           {newAchievements.map((id) => (
             <ResultNote key={id} label={t("v3.ach.unlocked")}>
               <div className="text-lg font-black tracking-wide text-amber-50">🏆 {t(`v3.ach.${id}.name`)}</div>
