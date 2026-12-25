@@ -9,7 +9,10 @@ import { join } from "node:path";
 const OUT = "out";
 /** Pages that are only in a build that asks for them. A static host answers 200 for any file it has, so a page that is
  * off must leave no file behind: Next.js writes its "not found" page under the page's own name. */
-const SWITCHED = [{ page: "free-pick", on: process.env.NEXT_PUBLIC_FREE_PICK === "1" }];
+const SWITCHED = [
+  { page: "free-pick", on: process.env.NEXT_PUBLIC_FREE_PICK === "1" },
+  { page: "lab", on: false }, // experiments never go to a public site
+];
 
 const run = (cmd, args, env = {}) => {
   const { status } = spawnSync(cmd, args, { stdio: "inherit", env: { ...process.env, ...env } });
@@ -19,7 +22,7 @@ const run = (cmd, args, env = {}) => {
 // Next.js also reads .env.local. Naming the switches here keeps a developer's own settings out of the build.
 const given = (name) => ({ [name]: process.env[name] ?? "" });
 run("node", ["scripts/images.mjs"]);
-run("next", ["build"], { STATIC_EXPORT: "1", ...given("NEXT_PUBLIC_ASSET_BASE"), ...given("NEXT_PUBLIC_FREE_PICK"), ...given("NEXT_PUBLIC_DEBUG_FREE_PACKS") });
+run("next", ["build"], { STATIC_EXPORT: "1", ...given("NEXT_PUBLIC_ASSET_BASE"), NEXT_PUBLIC_LAB: "", ...given("NEXT_PUBLIC_FREE_PICK"), ...given("NEXT_PUBLIC_DEBUG_FREE_PACKS") });
 
 for (const { page, on } of SWITCHED) {
   if (on) continue;
