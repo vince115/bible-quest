@@ -19,6 +19,7 @@ import { CARD_BACK } from "@/components/cards/ScriptureCardFace";
 import { VIEWER_WIDTH, savedScale, viewerStyle } from "@/components/cards/viewer";
 import { ICON_BUTTON, button } from "@/components/ui/buttons";
 import type { PackKind } from "@/game/v3/gacha";
+import { lessMotion } from "@/components/ui/motion";
 import { PackArt } from "./PackArt";
 import { STRIP } from "./PackTear";
 
@@ -101,6 +102,7 @@ export function PackReveal({ results, pack, onAgain }: { results: Pulled[]; pack
   // The collection answers each arrival with a little bounce.
   const bounce = () => {
     playSfx("land");
+    if (lessMotion()) return;
     const link = [...document.querySelectorAll('a[href="/collection"]')].find((el) => el.getBoundingClientRect().width > 0);
     link?.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
   };

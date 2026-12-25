@@ -47,7 +47,7 @@ E2E_STATIC=1 pnpm e2e
 
 | 網址 | 結果 |
 |---|---|
-| `/`、`/campaign`、`/collection`、`/gacha`、`/battle-v3`、`/card-demo` | 各自的 HTML |
+| `/`、`/campaign`、`/collection`、`/gacha`、`/battle-v3`、`/card-demo`、`/save` | 各自的 HTML |
 | `/campaign/<關卡>` | 9 關都已預先產生 |
 | `/free-pick`、其他任何網址 | 404 與遊戲的「找不到」頁 |
 

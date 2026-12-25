@@ -4,6 +4,7 @@
 // language) and a left menu: a narrow icon rail that opens to labels on a desktop, a drawer that slides in on a phone.
 // Styling is kept plain and in this file, so the look can be redone without touching what the pages do.
 import { BookOpen, Crown, Gift, GraduationCap, Home, LayoutGrid, Library, Menu, PanelLeftClose, PanelLeftOpen, Save, Swords, X } from "lucide-react";
+import { MotionConfig } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -148,6 +149,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
+    // "user": framer-motion drops movement (not fading) for a player whose device asks for less motion.
+    <MotionConfig reducedMotion="user">
     <div
       onPointerMove={(e) => {
         // The backdrop is fixed to the screen, so the pointer is tracked in screen coordinates.
@@ -208,5 +211,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
     </div>
+    </MotionConfig>
   );
 }

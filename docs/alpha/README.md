@@ -9,6 +9,7 @@
 - [新手教學](first-steps-guide.md) 已實作
 - [存檔備份與還原](save-backup.md) 已實作
 - [戰鬥中斷保護](battle-interruption.md) 已實作
+- [減少動態效果](reduced-motion.md) 已實作
 - [測試報告](test-report.md)
 - [戰鬥平衡盤點與提案](balance.md)
 - [抽卡、掉落與 GR 卡提案](economy.md)
@@ -34,7 +35,8 @@
 |---|---|---|---|
 | 1 | Cloudflare staging：帳號、API token、測試者名單 | 加上 Access 再部署 | [Cloudflare](cloudflare.md) |
 | 2 | 2026-10-12 當時的 Suno 方案 | staging 公開前要確認 | 本頁「配樂」 |
-| 3 | iPhone 實機檢查（約 10 分鐘） | 部署 staging 後進行 | [瀏覽器相容性](browsers.md) |
+| 3 | iPhone 與 Android 實機檢查 | 部署 staging 後進行 | [P12 計畫](p12-plan.md) |
+| 4 | 真人試玩：難度與教學是否好懂 | 5–8 位沒玩過的人 | [P12 計畫](p12-plan.md) |
 
 ## 相依套件漏洞
 
