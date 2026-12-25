@@ -33,7 +33,7 @@
 
 | # | 事項 | 建議 | 文件 |
 |---|---|---|---|
-| 1 | Cloudflare staging：帳號、API token、測試者名單 | 加上 Access 再部署 | [Cloudflare](cloudflare.md) |
+| 1 | Cloudflare staging：帳號、API token、測試者名單 | 流程已備妥，依手冊先設 Access 再部署 | [Staging 部署手冊](staging-deploy.md) |
 | 2 | 2026-10-12 當時的 Suno 方案 | staging 公開前要確認 | 本頁「配樂」 |
 | 3 | iPhone 與 Android 實機檢查 | 部署 staging 後進行 | [P12 計畫](p12-plan.md) |
 | 4 | 真人試玩：難度與教學是否好懂 | 5–8 位沒玩過的人 | [P12 計畫](p12-plan.md) |
