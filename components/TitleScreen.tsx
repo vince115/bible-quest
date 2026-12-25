@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useT } from "@/game/locale";
 import { button } from "@/components/ui/buttons";
+import { GuideTip } from "@/components/ui/GuideTip";
 
 export function TitleScreen() {
   const t = useT();
@@ -13,6 +14,8 @@ export function TitleScreen() {
         <h1 className="mt-2 text-5xl font-bold text-stone-100">Bible Quest</h1>
         <p className="mt-3 text-stone-400">{t("ui.subtitle")}</p>
       </div>
+
+      <GuideTip step="start" className="w-full max-w-sm" />
 
       <div className="flex flex-col items-center gap-3">
         <Link

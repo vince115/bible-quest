@@ -3,13 +3,15 @@
 // The site around every page that is not a battle: a top bar (menu button, where you are, blessing points, sound and
 // language) and a left menu: a narrow icon rail that opens to labels on a desktop, a drawer that slides in on a phone.
 // Styling is kept plain and in this file, so the look can be redone without touching what the pages do.
-import { BookOpen, Crown, Gift, Home, LayoutGrid, Library, Menu, PanelLeftClose, PanelLeftOpen, Swords, X } from "lucide-react";
+import { BookOpen, Crown, Gift, GraduationCap, Home, LayoutGrid, Library, Menu, PanelLeftClose, PanelLeftOpen, Swords, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AudioToggle } from "@/components/AudioToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { safeStorage, useT } from "@/game/locale";
+import { GUIDE_KEY, useGuideStore } from "@/game/v3/guide";
+import { useLineupStore } from "@/game/v3/lineups";
 import { PROGRESS_KEY, useProgressStore } from "@/game/v3/progress";
 import { FREE_PICK_ENABLED } from "@/game/v3/vip";
 import { PageBackground } from "./PageBackground";
@@ -62,11 +64,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore of the saved menu state
     setCollapsed(safeStorage.getItem(COLLAPSED_KEY) !== "open");
-    void Promise.resolve(useProgressStore.persist.rehydrate()).then(() => setReady(true));
+    void Promise.all([useProgressStore, useLineupStore, useGuideStore].map((s) => s.persist.rehydrate())).then(() => {
+      setReady(true);
+      useGuideStore.getState().begin(); // opens the guide for someone who has never played
+    });
   }, []);
   // Another tab saved: read its save, or this tab's next save would undo it.
   useEffect(() => {
-    const sync = (e: StorageEvent) => e.key === PROGRESS_KEY && void useProgressStore.persist.rehydrate();
+    const sync = (e: StorageEvent) => {
+      if (e.key === PROGRESS_KEY) void useProgressStore.persist.rehydrate();
+      if (e.key === GUIDE_KEY) void useGuideStore.persist.rehydrate();
+    };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
@@ -107,6 +115,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         );
       })}
+      <Link
+        href="/campaign"
+        onClick={() => {
+          useGuideStore.getState().restart();
+          setOpen(false);
+        }}
+        title={t("v3.guide.again")}
+        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-stone-300 transition hover:bg-[#d4b35f]/15"
+      >
+        <GraduationCap size={20} aria-hidden className="shrink-0" />
+        {wide && <span className="truncate">{t("v3.guide.again")}</span>}
+      </Link>
     </nav>
   );
 

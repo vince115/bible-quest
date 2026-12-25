@@ -12,6 +12,7 @@ import { HoloCard } from "@/components/cards/HoloCard";
 import { CARD_RARITY } from "@/components/cards/rarity";
 import { TIMELINE } from "@/components/cards/timeline";
 import { OrnateFrame } from "@/components/cards/viewer";
+import { GuideTip } from "@/components/ui/GuideTip";
 import type { CharacterId } from "@/game/v2/types";
 import { picture } from "@/game/images";
 
@@ -36,6 +37,8 @@ export function CampaignScreen() {
         <h1 className="text-2xl font-bold sm:text-3xl">{t("v3.campaign.title")}</h1>
         <p className="mt-2 text-sm text-stone-400">{t("v3.campaign.hint")}</p>
       </div>
+
+      <GuideTip step="start" className="w-full max-w-2xl" />
 
       {/* Old Testament, then New Testament; stages numbered straight through */}
       {TESTAMENTS.map(({ testament, stages }) => (

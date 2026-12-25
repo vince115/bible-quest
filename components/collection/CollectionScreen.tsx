@@ -12,6 +12,8 @@ import { useProgressStore } from "@/game/v3/progress";
 import { characterSearchText } from "@/components/cards/CardDemo";
 import { PictureSizeContext } from "@/components/cards/CardPicture";
 import { Nearby } from "@/components/ui/Nearby";
+import { MILESTONES } from "@/game/v3/milestones";
+import { GuideTip } from "@/components/ui/GuideTip";
 import { MilestonePanel } from "./MilestonePanel";
 import { FlipCard } from "@/components/cards/FlipCard";
 import { CharacterCardFace, figureArea } from "@/components/cards/CharacterCardFace";
@@ -97,6 +99,7 @@ export function CollectionScreen() {
         </div>
       </div>
       <MilestonePanel ready={ready} />
+      <GuideTip step="collection" params={{ kinds: MILESTONES.map((m) => m.kinds).join(" / ") }} className="w-full max-w-md" />
 
       <input
         type="search"

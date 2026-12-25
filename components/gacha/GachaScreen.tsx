@@ -12,6 +12,8 @@ import { PackStage } from "./PackStage";
 import { PackReveal, type Pulled } from "./PackReveal";
 import { PackTear } from "./PackTear";
 import { button } from "@/components/ui/buttons";
+import { GuideTip } from "@/components/ui/GuideTip";
+import { useGuideStore } from "@/game/v3/guide";
 
 const CHOSEN_KEY = "bible-quest-gacha-pack";
 
@@ -55,6 +57,7 @@ export function GachaScreen() {
   // The pack is paid for when it is torn open, so choosing and backing out costs nothing.
   const torn = (pack: PackKind) => {
     const results = buyPack(pack.id);
+    if (results) useGuideStore.getState().see("pack");
     setPhase(results ? { name: "reveal", results, pack } : { name: "choose" });
   };
 
@@ -72,6 +75,8 @@ export function GachaScreen() {
           {t("v3.gacha.pack")} {PACK.cost}
         </span>
       </div>
+
+      {phase.name !== "reveal" && <GuideTip step="pack" params={{ cost: PACK.cost, n: PACK.slots.length }} className="w-full max-w-md" />}
 
       {phase.name === "choose" && (
         <>
