@@ -90,6 +90,7 @@ test("the guide speaks English too", async ({ page }) => {
 
 for (const [name, viewport] of Object.entries({ "tablet upright": { width: 810, height: 1080 }, "phone upright": { width: 390, height: 664 }, "small phone upright": { width: 320, height: 568 }, "phone on its side": { width: 750, height: 342 }, "small phone on its side": { width: 667, height: 331 } }))
   test(`the battle tips fit a ${name}`, async ({ page }) => {
+    test.skip(["phone", "iphone"].includes(test.info().project.name), "the sizes are set here, once for each engine");
     await page.setViewportSize(viewport);
     await fastAndRepeatable(page);
     await page.goto("/campaign/eden");
