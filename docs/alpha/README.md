@@ -3,9 +3,10 @@
 - [主線推薦隊伍](lineups.md) 已實作
 - [過紅海專屬牌庫](deck-red-sea.md) 不採用，維持共用牌庫
 - [GR 收藏成就](gr-achievements.md) 已實作
-- [初階卡牌擴充](starter-cards.md) 已實作
+- [初階卡牌擴充](starter-cards.md) 已實作，等平衡結果確認後合併
+- [新卡池平衡驗證](starter-balance.md) **待確認**
 - [自動戰鬥儲能策略研究](auto-battle.md) **待確認**
-- [P8／P9 測試報告](test-report.md)
+- [測試報告](test-report.md)
 - [戰鬥平衡盤點與提案](balance.md)
 - [抽卡、掉落與 GR 卡提案](economy.md)
 - [卡牌圖片效能](performance.md)
@@ -28,7 +29,8 @@
 | 1 | Cloudflare staging：帳號、API token、測試者名單 | 加上 Access 再部署 | [Cloudflare](cloudflare.md) |
 | 2 | 2026-10-12 當時的 Suno 方案 | staging 公開前要確認 | 本頁「配樂」 |
 | 3 | iPhone 實機檢查（約 10 分鐘） | 部署 staging 後進行 | [瀏覽器相容性](browsers.md) |
-| 4 | 自動戰鬥是否學會為 3 費大招存能量（三關會短於 3 回合） | 採用「每回合一張」 | [自動戰鬥研究](auto-battle.md) |
+| 4 | 自動戰鬥是否學會為 3 費大招存能量（三關會短於 3 回合） | 採用「每回合一張」（B） | [自動戰鬥研究](auto-battle.md) |
+| 5 | 九張初階卡牌的平衡，以及王國卡包開始出 N 卡 | 維持現在的數值與權重 | [新卡池平衡驗證](starter-balance.md) |
 
 ## 相依套件漏洞
 

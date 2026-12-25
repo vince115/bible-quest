@@ -2,7 +2,7 @@
 
 數字來自 `RUNS=2000 pnpm sim scripts/economy.sim.ts`。**這份文件只提方案，機率和稀有度都沒有改。**
 
-> 2026-12-25 起可收集 229 種（N 19、R 60），見[初階卡牌擴充](starter-cards.md)。以下是當時的數字。
+> 2026-12-25 起可收集 229 種（N 19、R 60），見[初階卡牌擴充](starter-cards.md)。以下是當時的數字，新舊比較見[新卡池平衡驗證](starter-balance.md)。
 
 ## 現況
 
