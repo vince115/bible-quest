@@ -6,6 +6,9 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { safeStorage } from "../locale";
 import type { Board } from "./engine";
 
+/** Where the achievements lie in localStorage. */
+export const ACHIEVEMENTS_KEY = "bible-quest-v3-achievements";
+
 export type AchievementId = "solo-david" | "hell-revealed";
 
 export const ACHIEVEMENTS: AchievementId[] = ["solo-david", "hell-revealed"];
@@ -29,13 +32,14 @@ export const useAchievementStore = create<AchievementStore>()(
     (set, get) => ({
       unlocked: [],
       unlock: (ids) => {
+        void useAchievementStore.persist.rehydrate(); // another tab may have unlocked others, or brought back a save
         const fresh = ids.filter((id) => !get().unlocked.includes(id));
         if (fresh.length) set({ unlocked: [...get().unlocked, ...fresh] });
         return fresh;
       },
     }),
     {
-      name: "bible-quest-v3-achievements",
+      name: ACHIEVEMENTS_KEY,
       storage: createJSONStorage(() => safeStorage),
       // Rehydrated after mount (see BattleV3Screen) so server and first client render match.
       skipHydration: true,
