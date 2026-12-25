@@ -5,7 +5,6 @@
   "scripts": {
     "images": "node scripts/images.mjs",
     "dev": "node scripts/images.mjs && next dev",
-    "lab": "node scripts/images.mjs && NEXT_PUBLIC_LAB=1 next dev",
     "build": "node scripts/images.mjs && next build",
     "build:static": "node scripts/build-static.mjs",
     "start": "next start",

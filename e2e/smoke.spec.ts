@@ -29,12 +29,6 @@ test("free pick is not in a public build", async ({ page }) => {
   await expect(page.locator('a[href="/free-pick"]')).toHaveCount(0);
 });
 
-test("the Lab is not in a public build", async ({ page }) => {
-  for (const path of ["/lab/battlefield-perspective", "/lab/battlefield-perspective.txt", "/lab/battlefield-perspective.html"]) expect((await page.request.get(path)).status(), path).toBe(404);
-  await page.goto("/");
-  await expect(page.locator('a[href^="/lab"]')).toHaveCount(0);
-});
-
 test("the language choice survives a reload", async ({ page }) => {
   await page.goto("/campaign");
   await page.getByRole("button", { name: "EN", exact: true }).click();
