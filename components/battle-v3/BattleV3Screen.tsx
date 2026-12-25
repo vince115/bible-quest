@@ -1394,7 +1394,7 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
         )}
       </div>
 
-      <p className="max-w-md px-4 text-center text-xs text-stone-400">{t("v3.unfinished.note")}</p>
+      <p className="mx-4 max-w-md rounded-lg bg-stone-950/75 px-3 py-2 text-center text-xs text-stone-200">{t("v3.unfinished.note")}</p>
 
       {/* Achievements, one compact line each (details on hover) */}
       {!campaign && (
