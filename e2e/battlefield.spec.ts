@@ -7,12 +7,13 @@ import { fastAndRepeatable, press, watchErrors, withSave } from "./helpers";
 
 /** Goes to battle with Goliath with so many characters; the recommended party is three of the six. */
 async function battle(page: Page, size: number) {
+  const patient = 45_000; // WebKit on CI paints this page of cards without a graphics card
   await withSave(page, { cleared: Object.fromEntries(CAMPAIGN.map((s) => [s.id, 1])), collection: {}, history: [], points: 0 });
   await fastAndRepeatable(page);
   await page.goto("/campaign/goliath");
-  for (let n = 3; n < size; n++) await press(page.getByRole("button", { name: "留守", exact: true }).first());
-  for (let n = 3; n > size; n--) await press(page.getByRole("button", { name: "✓ 出戰", exact: true }).last());
-  await press(page.getByRole("button", { name: /^(出戰|單挑出戰)$/ }));
+  for (let n = 3; n < size; n++) await press(page.getByRole("button", { name: "留守", exact: true }).first(), patient);
+  for (let n = 3; n > size; n--) await press(page.getByRole("button", { name: "✓ 出戰", exact: true }).last(), patient);
+  await press(page.getByRole("button", { name: /^(出戰|單挑出戰)$/ }), patient);
   await expect(page.getByRole("button", { name: "結束回合" })).toBeVisible();
 }
 
@@ -117,21 +118,21 @@ test("the enemy that is tapped is the one that is hit, with the number over its 
   const before = await hp();
   const target = targets.last();
   await expect(target).toContainText("🎯");
-  // The number is up for a moment only, so the page itself notes where it was.
-  const offset = target.evaluate(
-    (el) =>
-      new Promise<number>((resolve) => {
-        const watch = () => {
-          const n = [...el.parentElement!.querySelectorAll(":scope > span[aria-hidden]")].find((x) => /^[-−–]\d+/.test(x.textContent!));
-          if (!n) return requestAnimationFrame(watch);
-          const [a, b] = [n.getBoundingClientRect(), el.getBoundingClientRect()];
-          resolve(Math.abs(a.x + a.width / 2 - (b.x + b.width / 2)) / b.width);
-        };
-        watch();
-      }),
-  );
+  // The number is up for less than a frame of a slow machine, so the page notes where it was the moment it is added.
+  await target.evaluate((el) => {
+    const card = el.parentElement!;
+    (window as unknown as { offset: Promise<number> }).offset = new Promise((resolve) =>
+      new MutationObserver((_, seen) => {
+        const n = [...card.querySelectorAll(":scope > span[aria-hidden]")].find((x) => /^[-−–]\d+/.test(x.textContent!));
+        if (!n) return;
+        seen.disconnect();
+        const [a, b] = [n.getBoundingClientRect(), el.getBoundingClientRect()];
+        resolve(Math.abs(a.x + a.width / 2 - (b.x + b.width / 2)) / b.width);
+      }).observe(card, { childList: true, subtree: true, characterData: true }),
+    );
+  });
   await target.click();
-  expect(await offset).toBeLessThan(0.25);
+  expect(await page.evaluate(() => (window as unknown as { offset: Promise<number> }).offset)).toBeLessThan(0.25);
   await expect.poll(async () => (await hp()).at(-1)).toBeLessThan(before.at(-1)!);
   expect((await hp()).slice(0, -1)).toEqual(before.slice(0, -1));
   expect(errors).toEqual([]);

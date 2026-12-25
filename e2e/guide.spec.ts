@@ -8,6 +8,7 @@ const SHOTS = process.env.SHOTS;
 const shot = async (page: Page, name: string) => void (SHOTS && (await page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}.png` })));
 
 test("a new player is led from the first stage to a pack and the collection", async ({ page }) => {
+  test.slow(); // two battles and six pages: on CI, WebKit has no graphics card and needs more than the usual 90 s
   await fastAndRepeatable(page);
   await page.goto("/");
   await expect(tip(page)).toContainText("主線闖關");
