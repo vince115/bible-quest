@@ -21,10 +21,10 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "phone", use: { ...devices["Pixel 7"] }, testMatch: /(smoke|guide)\.spec\.ts/ },
+    { name: "phone", use: { ...devices["Pixel 7"] }, testMatch: /(smoke|guide|save)\.spec\.ts/ },
     // WebKit is the engine of Safari, but this is not Safari: an iPhone still has to be checked by hand (docs/alpha/browsers.md).
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
-    { name: "iphone", use: { ...devices["iPhone 15"] }, testMatch: /(smoke|browser|guide)\.spec\.ts/ },
+    { name: "iphone", use: { ...devices["iPhone 15"] }, testMatch: /(smoke|browser|guide|save)\.spec\.ts/ },
   ],
   webServer: {
     command: STATIC

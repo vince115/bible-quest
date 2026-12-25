@@ -3,15 +3,16 @@
 // The site around every page that is not a battle: a top bar (menu button, where you are, blessing points, sound and
 // language) and a left menu: a narrow icon rail that opens to labels on a desktop, a drawer that slides in on a phone.
 // Styling is kept plain and in this file, so the look can be redone without touching what the pages do.
-import { BookOpen, Crown, Gift, GraduationCap, Home, LayoutGrid, Library, Menu, PanelLeftClose, PanelLeftOpen, Swords, X } from "lucide-react";
+import { BookOpen, Crown, Gift, GraduationCap, Home, LayoutGrid, Library, Menu, PanelLeftClose, PanelLeftOpen, Save, Swords, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AudioToggle } from "@/components/AudioToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { safeStorage, useT } from "@/game/locale";
+import { ACHIEVEMENTS_KEY, useAchievementStore } from "@/game/v3/achievements";
 import { GUIDE_KEY, useGuideStore } from "@/game/v3/guide";
-import { useLineupStore } from "@/game/v3/lineups";
+import { LINEUPS_KEY, useLineupStore } from "@/game/v3/lineups";
 import { PROGRESS_KEY, useProgressStore } from "@/game/v3/progress";
 import { FREE_PICK_ENABLED } from "@/game/v3/vip";
 import { PageBackground } from "./PageBackground";
@@ -48,6 +49,7 @@ const ITEMS: Item[] = [
   // Free pick: every card, one of each, for VIPs and developers only.
   ...(FREE_PICK_ENABLED ? [{ href: "/free-pick", label: "nav.freePick", icon: Crown, match: "/free-pick" }] : []),
   { href: "/card-demo", label: "nav.cards", icon: LayoutGrid, match: "/card-demo" },
+  { href: "/save", label: "nav.save", icon: Save, match: "/save" },
 ];
 
 const isActive = (item: Item, path: string) => (item.match === "/" ? path === "/" : path === item.match || path.startsWith(`${item.match}/`));
@@ -74,6 +76,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     const sync = (e: StorageEvent) => {
       if (e.key === PROGRESS_KEY) void useProgressStore.persist.rehydrate();
       if (e.key === GUIDE_KEY) void useGuideStore.persist.rehydrate();
+      if (e.key === LINEUPS_KEY) void useLineupStore.persist.rehydrate();
+      if (e.key === ACHIEVEMENTS_KEY) void useAchievementStore.persist.rehydrate();
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);

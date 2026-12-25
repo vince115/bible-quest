@@ -34,6 +34,13 @@ export function TitleScreen() {
           {t("ui.free")}
         </Link>
       </div>
+
+      <p className="max-w-sm text-xs leading-relaxed text-stone-400">
+        {t("v3.save.notice")}{" "}
+        <Link href="/save" className="whitespace-nowrap underline underline-offset-2 hover:text-stone-200">
+          {t("nav.save")}
+        </Link>
+      </p>
     </main>
   );
 }

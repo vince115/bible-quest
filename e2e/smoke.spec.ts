@@ -9,6 +9,7 @@ for (const [path, heading] of [
   ["/gacha", "抽卡"],
   ["/battle-v3", "選擇出戰角色"],
   ["/card-demo", "卡片效果 Demo"],
+  ["/save", "存檔備份"],
 ] as const) {
   test(`${path} opens without errors or sideways scrolling`, async ({ page }) => {
     const errors = watchErrors(page);
