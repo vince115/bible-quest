@@ -8,6 +8,7 @@
 - [自動戰鬥儲能策略](auto-battle.md) 已實作
 - [新手教學](first-steps-guide.md) 已實作
 - [存檔備份與還原](save-backup.md) 已實作
+- [戰鬥中斷保護](battle-interruption.md) 已實作
 - [測試報告](test-report.md)
 - [戰鬥平衡盤點與提案](balance.md)
 - [抽卡、掉落與 GR 卡提案](economy.md)
