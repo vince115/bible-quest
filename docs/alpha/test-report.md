@@ -18,7 +18,7 @@
 | 單元測試 | 676 個通過 |
 | Playwright：Chromium、WebKit、手機尺寸兩種 | 216 個通過（新增 16 個） |
 | 重整前詢問、留下後戰鬥還在、獎勵只發一次、站內翻頁不提醒 | 四種瀏覽器設定都通過 |
-| iPhone 實機的 Safari | 未測，見[戰鬥中斷保護](battle-interruption.md) |
+| iPhone 的 Safari | iOS 27.3 模擬器試過：不會詢問。實機未測，見[戰鬥中斷保護](battle-interruption.md) |
 
 ## 存檔備份與還原（P11B，2026-12-25）
 
