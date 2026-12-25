@@ -1,5 +1,5 @@
 // Plays a battle with the auto battle, for the simulations in this folder. Nothing here is part of the game.
-import { nextBoardAutoAction, type BoardAutoAction } from "@/game/v3/auto";
+import { evenBoardAutoAction, nextBoardAutoAction, type BoardAutoAction } from "@/game/v3/auto";
 import { basicAttackOnBoard, castOnBoard, createBoard, drawOnBoard, moveTo, nextRoundBoard, playCardOnBoard, resolveBoard, startNextBoardTurn, type Board } from "@/game/v3/engine";
 import { bossOf, enemyMaxHp, isAlive } from "@/game/v2/engine";
 import { DECK_V2, MAX_HP } from "@/game/v2/data";
@@ -24,16 +24,16 @@ export function rng(seed: number) {
 /** What was done in a battle: how often each skill was used, each card attached, and the free basic attack made. */
 export interface Used { skills: Record<string, number>; cards: Record<string, number>; basics: number }
 
-/** Who plays: the auto battle, or a plan that may change what it was about to do. */
+/** A plan to try instead of the game's auto battle: it may change what the auto battle without saving was about to do. */
 export type Player = (b: Board, auto: BoardAutoAction) => BoardAutoAction;
 
-export function play(start: Board, random: () => number, player: Player = (_, auto) => auto) {
+export function play(start: Board, random: () => number, player?: Player) {
   let b = start;
   let plays = 0;
   let firstFall: number | null = null;
   const used: Used = { skills: {}, cards: {}, basics: 0 };
   for (let guard = 0; guard < 5000 && b.battle.result === "ongoing" && b.battle.turn <= MAX_TURNS; guard++) {
-    const a = player(b, nextBoardAutoAction(b));
+    const a = player ? player(b, evenBoardAutoAction(b)) : nextBoardAutoAction(b);
     if (a.type === "end") {
       const turn = b.battle.turn;
       b = resolveBoard(b, random);

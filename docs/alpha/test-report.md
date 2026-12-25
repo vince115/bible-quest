@@ -1,5 +1,15 @@
 # 測試報告
 
+## 自動戰鬥策略 B（P10E，2026-12-25）
+
+| 檢查 | 結果 |
+|---|---|
+| typecheck、lint | 通過 |
+| 單元測試 | 593 個通過（新增 15 個） |
+| Playwright 全部：Chromium、WebKit、手機尺寸兩種 | 144 個通過 |
+| 正式版建置（Playwright 就是測這個版本） | 通過 |
+| 13 場戰鬥與新卡、GR 隊伍的模擬 | 見[自動戰鬥](auto-battle.md) |
+
 ## 初階卡牌（P10，2026-12-25）
 
 在開發機（macOS）上，對 `feature/starter-cards` 完整執行一次。
