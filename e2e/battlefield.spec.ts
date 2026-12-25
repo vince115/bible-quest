@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { CAMPAIGN } from "../game/v3/campaign";
 import { fastAndRepeatable, press, watchErrors, withSave } from "./helpers";
 
@@ -6,10 +6,10 @@ import { fastAndRepeatable, press, watchErrors, withSave } from "./helpers";
 // Playwright's WebKit does not paint perspective in its pictures, but it does say where everything is.
 
 /** Goes to battle with Goliath with so many characters; the recommended party is three of the six. */
-async function battle(page: Page, size: number) {
+async function battle(page: Page, size: number, fast = true) {
   const patient = 45_000; // WebKit on CI paints this page of cards without a graphics card
   await withSave(page, { cleared: Object.fromEntries(CAMPAIGN.map((s) => [s.id, 1])), collection: {}, history: [], points: 0 });
-  await fastAndRepeatable(page);
+  if (fast) await fastAndRepeatable(page);
   await page.goto("/campaign/goliath");
   for (let n = 3; n < size; n++) await press(page.getByRole("button", { name: "留守", exact: true }).first(), patient);
   for (let n = 3; n > size; n--) await press(page.getByRole("button", { name: "✓ 出戰", exact: true }).last(), patient);
@@ -107,7 +107,12 @@ for (const size of [1, 2, 3, 4, 5]) {
 
 test("the enemy that is tapped is the one that is hit, with the number over its card", async ({ page }) => {
   const errors = watchErrors(page);
-  await battle(page, 6);
+  // The numbers stay for 15 s here instead of one, so a slow machine has time to show them.
+  await page.addInitScript(() => {
+    const real = window.setTimeout.bind(window);
+    window.setTimeout = ((fn: TimerHandler, ms = 0, ...args: unknown[]) => real(fn, ms === 1000 ? 15_000 : ms, ...args)) as typeof window.setTimeout;
+  });
+  await battle(page, 6, false);
   const board = page.getByRole("main");
   await board.getByRole("button", { name: "大衛", exact: true }).click();
   await press(page.getByRole("button", { name: /基本攻擊/ }));
@@ -118,21 +123,12 @@ test("the enemy that is tapped is the one that is hit, with the number over its 
   const before = await hp();
   const target = targets.last();
   await expect(target).toContainText("🎯");
-  // The number is up for less than a frame of a slow machine, so the page notes where it was the moment it is added.
-  await target.evaluate((el) => {
-    const card = el.parentElement!;
-    (window as unknown as { offset: Promise<number> }).offset = new Promise((resolve) =>
-      new MutationObserver((_, seen) => {
-        const n = [...card.querySelectorAll(":scope > span[aria-hidden]")].find((x) => /^[-−–]\d+/.test(x.textContent!));
-        if (!n) return;
-        seen.disconnect();
-        const [a, b] = [n.getBoundingClientRect(), el.getBoundingClientRect()];
-        resolve(Math.abs(a.x + a.width / 2 - (b.x + b.width / 2)) / b.width);
-      }).observe(card, { childList: true, subtree: true, characterData: true }),
-    );
-  });
   await target.click();
-  expect(await page.evaluate(() => (window as unknown as { offset: Promise<number> }).offset)).toBeLessThan(0.25);
+  const number = targets.locator("xpath=../span[@aria-hidden]").filter({ hasText: /^[-−–]\d+/ });
+  await expect(number).toHaveCount(1);
+  const middle = (l: Locator) => l.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, width: r.width }; });
+  const [over, card] = [await middle(number), await middle(target)];
+  expect(Math.abs(over.x - card.x)).toBeLessThan(card.width / 4);
   await expect.poll(async () => (await hp()).at(-1)).toBeLessThan(before.at(-1)!);
   expect((await hp()).slice(0, -1)).toEqual(before.slice(0, -1));
   expect(errors).toEqual([]);
