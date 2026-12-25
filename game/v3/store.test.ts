@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { playCardOnBoard } from "./engine";
-import { useBattleV3Store } from "./store";
+import { useProgressStore } from "./progress";
+import { isUnfinished, useBattleV3Store } from "./store";
 
 const store = () => useBattleV3Store.getState();
 /** How many things have been done in the battle: every play changes the board. */
@@ -86,5 +87,38 @@ describe("switching between playing by hand and auto battle", () => {
     const steps = countSteps();
     vi.advanceTimersByTime(20_000);
     expect(steps()).toBe(0);
+  });
+});
+
+describe("a battle that is interrupted", () => {
+  it("counts as unfinished from its start until it is won, lost or given up", () => {
+    expect(isUnfinished(store())).toBe(true);
+    store().pickLineup();
+    expect(isUnfinished(store())).toBe(false);
+  });
+
+  it("the rest between two rounds is unfinished, a won battle is not, and its reward comes once", () => {
+    store().enter("eden");
+    store().start(["adam", "eve", "seth"], [], "eden", "table");
+    const drops = () => useProgressStore.getState().history.length;
+    const before = drops();
+    store().setAuto(true);
+    vi.advanceTimersByTime(600_000);
+    expect(store().interlude).not.toBeNull();
+    expect(isUnfinished(store())).toBe(true);
+    expect(drops()).toBe(before);
+    store().nextRound();
+    store().setAuto(true);
+    vi.advanceTimersByTime(600_000);
+    expect(store().board!.battle.result).toBe("victory");
+    expect(isUnfinished(store())).toBe(false);
+    expect(drops()).toBe(before + 1);
+    // Whatever still arrives after the end gives nothing more.
+    store().setAuto(true);
+    store().endTurn();
+    store().nextRound();
+    store().drawAll();
+    vi.advanceTimersByTime(600_000);
+    expect(drops()).toBe(before + 1);
   });
 });

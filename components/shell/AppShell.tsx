@@ -14,6 +14,7 @@ import { ACHIEVEMENTS_KEY, useAchievementStore } from "@/game/v3/achievements";
 import { GUIDE_KEY, useGuideStore } from "@/game/v3/guide";
 import { LINEUPS_KEY, useLineupStore } from "@/game/v3/lineups";
 import { PROGRESS_KEY, useProgressStore } from "@/game/v3/progress";
+import { isUnfinished, useBattleV3Store } from "@/game/v3/store";
 import { FREE_PICK_ENABLED } from "@/game/v3/vip";
 import { PageBackground } from "./PageBackground";
 
@@ -82,6 +83,18 @@ export function AppShell({ children }: { children: ReactNode }) {
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
+  // The browser asks before it closes or reloads a page with an unfinished battle in it, and only then: going to another
+  // page of the game keeps the battle. (Safari on iPhone and iPad may never ask: docs/alpha/battle-interruption.md.)
+  const unfinished = useBattleV3Store(isUnfinished);
+  useEffect(() => {
+    if (!unfinished) return;
+    const ask = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = true; // older browsers
+    };
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [unfinished]);
   // The drawer closes when you go to another page.
   if (path !== prevPath) {
     setPrevPath(path);

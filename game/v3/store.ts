@@ -76,6 +76,13 @@ interface BattleV3Store {
   setAuto: (on: boolean) => void;
 }
 
+/**
+ * Is there a battle that would be lost? Battles are held in this page's memory only: going to another page of the game
+ * keeps one, loading the page again does not. The rest between two rounds counts (the stage is not cleared yet); a battle
+ * won or lost does not (its reward was given and saved the moment it ended).
+ */
+export const isUnfinished = (st: Pick<BattleV3Store, "board" | "interlude">): boolean => !!st.board && (st.board.battle.result === "ongoing" || !!st.interlude);
+
 export const useBattleV3Store = create<BattleV3Store>((set, get) => {
   /** Stores the new board and records achievements when the battle has just been won. */
   const commit = (board: Board) => {

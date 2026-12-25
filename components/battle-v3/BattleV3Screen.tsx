@@ -34,7 +34,7 @@ import type { BaseCharacterId, BattleState, CardId, CharacterId, EnemyId, Energy
 import { ACHIEVEMENTS, useAchievementStore, type AchievementId } from "@/game/v3/achievements";
 import { baseCharacter, copyNumber, copyOf } from "@/game/v2/copies";
 import { MAX_LINEUP, ROW, SLOTS, arrange, boardBlockReason, boardSkillTargets, canDrawOnBoard, canMove, isDuel, leader, slotOf, type Board, type Slots } from "@/game/v3/engine";
-import { savedSpeed, useBattleV3Store } from "@/game/v3/store";
+import { isUnfinished, savedSpeed, useBattleV3Store } from "@/game/v3/store";
 import { CLEAR_POINTS, COPY_LIMIT } from "@/game/v3/gacha";
 import { CAMPAIGN, STAGE_ART, campaignStage, isUnlocked, nextStage, stageBgm, stageOfBattle, type CampaignStage, type CampaignStageId } from "@/game/v3/campaign";
 import { OWN_GR_LIMIT, isGR, lineupPlace, usableLineup, useLineupStore } from "@/game/v3/lineups";
@@ -1394,6 +1394,8 @@ function LineupPicker({ t, onStart, campaign, freePick = false }: { t: T; onStar
         )}
       </div>
 
+      <p className="mx-4 max-w-md rounded-lg bg-stone-950/75 px-3 py-2 text-center text-xs text-stone-200">{t("v3.unfinished.note")}</p>
+
       {/* Achievements, one compact line each (details on hover) */}
       {!campaign && (
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 text-xs">
@@ -1482,9 +1484,11 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
     };
   }, [bgmTrack]);
   // Entering a campaign stage (or free mode) starts from its line-up; coming back to the same one keeps the battle.
+  // An unfinished battle somewhere else is not thrown away without asking.
+  const elsewhere = useBattleV3Store((st) => isUnfinished(st) && (st.campaign !== (campaign ?? null) || st.freePick !== freePick));
   useEffect(() => {
-    enter(campaign ?? null, freePick);
-  }, [campaign, freePick, enter]);
+    if (!elsewhere) enter(campaign ?? null, freePick);
+  }, [campaign, freePick, enter, elsewhere]);
   // Esc closes whatever is open: the enlarged card, the action panel, or targeting.
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
@@ -1514,6 +1518,21 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [b?.log.length, showLog]);
 
+  if (elsewhere)
+    return (
+      <main className="flex flex-1 items-center justify-center p-4">
+        <section aria-label={t("v3.unfinished.title")} className="flex w-full max-w-xs flex-col gap-3 rounded-2xl border border-stone-600 bg-stone-900 p-5 text-center">
+          <h1 className="text-lg font-black text-stone-100">{t("v3.unfinished.title")}</h1>
+          <p className="text-sm text-stone-300">{t("v3.unfinished.desc", { place: t(inCampaign ? `v3.campaign.${inCampaign}.name` : inFreePick ? "nav.freePick" : "nav.free") })}</p>
+          <Link href={inCampaign ? `/campaign/${inCampaign}` : inFreePick ? "/free-pick" : "/battle-v3"} className={button("primary")}>
+            {t("v3.unfinished.back")}
+          </Link>
+          <button onClick={() => enter(campaign ?? null, freePick)} className={button("secondary")}>
+            {t("v3.unfinished.drop")}
+          </button>
+        </section>
+      </main>
+    );
   if (inCampaign !== (campaign ?? null) || inFreePick !== freePick) return null; // until enter() has switched
   if (!board || !b) return <LineupPicker t={t} onStart={start} campaign={stage} freePick={freePick} />;
 
@@ -1797,7 +1816,7 @@ export function BattleV3Screen({ campaign, freePick = false }: { campaign?: Camp
             >
               {t("v3.lineup.change")}
             </button>
-            <Link href={campaign ? "/campaign" : "/"} className={button("secondary")}>
+            <Link href={campaign ? "/campaign" : "/"} onClick={pickLineup} className={button("secondary")}>
               {campaign ? t("v3.campaign.list") : t("v2.ui.backHome")}
             </Link>
           </div>
