@@ -12,6 +12,7 @@ import { PackStage } from "./PackStage";
 import { PackReveal, type Pulled } from "./PackReveal";
 import { PackTear } from "./PackTear";
 import { button } from "@/components/ui/buttons";
+import { lessMotion } from "@/components/ui/motion";
 import { GuideTip } from "@/components/ui/GuideTip";
 import { useGuideStore } from "@/game/v3/guide";
 
@@ -44,7 +45,7 @@ export function GachaScreen() {
     const row = rowRef.current;
     const mine = row?.querySelector<HTMLElement>('[aria-checked="true"]');
     if (!row || !mine) return;
-    row.scrollTo({ left: mine.offsetLeft + mine.offsetWidth / 2 - row.clientWidth / 2, behavior: "smooth" });
+    row.scrollTo({ left: mine.offsetLeft + mine.offsetWidth / 2 - row.clientWidth / 2, behavior: lessMotion() ? "auto" : "smooth" });
   }, [offer.id, phase.name]);
   const choose = (pack: PackKind) => {
     setChosen(pack.id);

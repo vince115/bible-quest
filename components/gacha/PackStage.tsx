@@ -8,6 +8,7 @@ import { useT } from "@/game/locale";
 import { asset } from "@/game/assets";
 import type { PackKind } from "@/game/v3/gacha";
 import { ICON_BUTTON, button } from "@/components/ui/buttons";
+import { lessMotion } from "@/components/ui/motion";
 import { SEAL_BOTTOM, SEAL_TOP, drawSeal, foilOf, packPicture } from "./packStyle";
 
 const W = 360; // the size everything is drawn in (9 : 14, like the pack art on the page)
@@ -416,9 +417,11 @@ export function PackStage({ pack, count, canOpen = true, onPick }: { pack: PackK
         const now = performance.now();
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        const time = (now - t0) / 1000;
-        if (!down || !moved) current += (target - current) * Math.min(1, dt * 9);
-        if (Math.abs(pitchTarget - pitch) > 0.0005) {
+        // With less motion the ring and the packs are at once where they are going, and the water and the camera rest.
+        const calm = lessMotion();
+        const time = calm ? 0 : (now - t0) / 1000;
+        if (!down || !moved) current += (target - current) * (calm ? 1 : Math.min(1, dt * 9));
+        if (!calm && Math.abs(pitchTarget - pitch) > 0.0005) {
           pitch += (pitchTarget - pitch) * Math.min(1, dt * 6);
           aim();
         }
@@ -439,7 +442,7 @@ export function PackStage({ pack, count, canOpen = true, onPick }: { pack: PackK
           });
           edge.color.set(foilOf(pack.id)[1]).multiplyScalar(shade * 0.7);
           const flip = flips[i];
-          flip.cur += (flip.target - flip.cur) * Math.min(1, dt * 8);
+          flip.cur += (flip.target - flip.cur) * (calm ? 1 : Math.min(1, dt * 8));
           mesh.rotation.y = i * step + Math.PI * flip.cur;
           mesh.position.y = baseY + near * (0.1 + Math.sin(time * 1.6) * 0.03);
           mesh.scale.setScalar(1 + near * 0.08);

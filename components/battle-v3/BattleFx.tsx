@@ -5,6 +5,7 @@
 import { motion } from "framer-motion";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type RefObject } from "react";
 import type { CharacterId, EnemyId } from "@/game/v2/types";
+import { lessMotion } from "@/components/ui/motion";
 import type { Delta } from "@/game/v3/battleFx";
 
 export interface Popup extends Delta {
@@ -64,12 +65,17 @@ export function FxNumbers({ id }: { id: CharacterId | EnemyId }) {
   );
 }
 
+/** In place of a movement: a coloured edge around the card that fades away. */
+const glow = (el: HTMLElement | null, color: string) =>
+  el?.animate([{ outline: `4px solid ${color}`, outlineOffset: "2px" }, { outline: `4px solid ${color}`, outlineOffset: "2px", offset: 0.5 }, { outline: "4px solid transparent", outlineOffset: "2px" }], { duration: 800 });
+
 /** Shakes the element each time its card is hit (HP lost, or the shield took the blow). */
 export function useHitShake(id: CharacterId | EnemyId, ref: RefObject<HTMLElement | null>) {
   const hits = useContext(BattleFxContext).popups.filter((p) => p.id === id && (p.kind === "damage" || p.kind === "block"));
   const last = hits.length ? hits[hits.length - 1].uid : 0;
   useEffect(() => {
     if (!last) return;
+    if (lessMotion()) return void glow(ref.current, "rgb(239 68 68)"); // red: hit
     ref.current?.animate(
       [{ transform: "translateX(0)" }, { transform: "translateX(-7px)" }, { transform: "translateX(6px)" }, { transform: "translateX(-4px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" }],
       { duration: 360, easing: "ease-out" },
@@ -85,6 +91,7 @@ export function useStrikeLunge(alive: boolean, ref: RefObject<HTMLElement | null
     if (strikes === seen.current) return;
     seen.current = strikes;
     if (!alive) return;
+    if (lessMotion()) return void glow(ref.current, "rgb(251 191 36)"); // amber: strikes
     ref.current?.animate(
       [{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-10px) scale(0.97)", offset: 0.25 }, { transform: "translateY(22px) scale(1.06)", offset: 0.5 }, { transform: "translateY(0) scale(1)" }],
       { duration: 520, easing: "ease-in-out" },

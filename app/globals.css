@@ -146,6 +146,17 @@ body {
   .bq-animated {
     animation: none !important;
   }
+  /* Nothing moves, turns or grows by itself: a movement goes straight to its end, once. Colours and fading stay, so a
+     change is still seen. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-property: color, background-color, border-color, outline-color, fill, stroke, opacity, box-shadow, filter !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* The neon ornaments need mask-box-image; elsewhere the gold ornaments underneath show instead. */
