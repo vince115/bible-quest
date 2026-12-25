@@ -5,7 +5,8 @@ import { autoBattle, fastAndRepeatable, press, watchErrors, withSave } from "./h
 //   E2E_LAB=1 pnpm e2e
 test.skip(process.env.E2E_LAB !== "1", "needs a build with the Lab");
 
-const VERSIONS = ["V0", "V1", "V2", "V3"];
+const LYING = ["V2.1-8", "V2.1-15", "V2.1-22"];
+const VERSIONS = ["V0", "V1", "V2", ...LYING, "V3"];
 const board = (page: Page) => page.getByRole("main");
 const card = (page: Page, name: string) => board(page).getByRole("button", { name, exact: true }).first();
 const hp = async (c: Locator) => Number(/\d+/.exec(await c.locator(".-right-2.-top-4").first().innerText())?.[0]);
@@ -47,11 +48,21 @@ for (const v of VERSIONS) {
     await press(page.getByRole("button", { name: /基本攻擊/ }));
     const lion = lions.nth(2);
     await expect(lion).toContainText("🎯");
+    // The number is up for a second only, so the page itself notes where it was.
+    const offset = lion.evaluate(
+      (el) =>
+        new Promise<number>((resolve) => {
+          const look = () => {
+            const n = [...el.parentElement!.querySelectorAll(":scope > span[aria-hidden]")].find((x) => /^[-−–]\d+/.test(x.textContent!));
+            if (!n) return requestAnimationFrame(look);
+            const [a, b] = [n.getBoundingClientRect(), el.getBoundingClientRect()];
+            resolve(Math.abs(a.x + a.width / 2 - (b.x + b.width / 2)) / b.width);
+          };
+          look();
+        }),
+    );
     await lion.click();
-    const number = lion.locator("xpath=..").locator("span[aria-hidden]").filter({ hasText: /^[-−–]\d+/ });
-    await expect(number).toBeAttached();
-    const [n, c] = [await number.boundingBox(), await lion.boundingBox()];
-    if (n && c) expect(Math.abs(n.x + n.width / 2 - (c.x + c.width / 2))).toBeLessThan(c.width * 0.25);
+    expect(await offset).toBeLessThan(0.25);
     await expect.poll(async () => (await hp(lion)) < before[2]).toBe(true);
     expect((await all()).slice(0, 2)).toEqual(before.slice(0, 2));
     expect(errors).toEqual([]);
@@ -107,7 +118,10 @@ test("the controls are the Lab's own, and switching off gives today's screen", a
   await page.getByRole("checkbox", { name: "透視效果" }).uncheck();
   await expect.poll(width).toBeGreaterThan(small);
   const off = await width();
-  await page.getByRole("button", { name: "V0", exact: true }).click();
+  // Buttons side by side, or a list where there is no room for them.
+  const v0 = page.getByRole("button", { name: "V0", exact: true });
+  if (await v0.isVisible()) await v0.click();
+  else await page.getByRole("combobox", { name: "版本" }).selectOption("V0");
   expect(await width()).toBe(off);
 });
 
@@ -127,3 +141,52 @@ test("a phone on its side: only the far cards change, nothing around them moves"
   }
   for (const v of VERSIONS) expect(places[v], v).toEqual(places.V0);
 });
+
+for (const v of LYING) {
+  test(`${v}: the cards and the ground are seen by one camera, and the numbers are not turned`, async ({ page }) => {
+    /** The corners of everything that lies on the table, where they are on the screen, and the size of the badges. */
+    const look = () =>
+      page.evaluate(() => {
+        const main = document.querySelector("main")!;
+        const m = main.getBoundingClientRect();
+        const cards = [...main.querySelectorAll<HTMLElement>("section:nth-of-type(odd) button > .shadow-2xl")].map((face) => {
+          const at = (left: string, top: string) => {
+            const dot = document.createElement("i");
+            dot.style.cssText = `position:absolute;width:0;height:0;left:${left};top:${top}`;
+            face.append(dot);
+            const { x, y } = dot.getBoundingClientRect();
+            dot.remove();
+            return { x: x - m.x - m.width / 2, y: y - m.y - m.height / 2 };
+          };
+          return { tl: at("0", "0"), tr: at("100%", "0"), bl: at("0", "100%"), br: at("100%", "100%"), name: face.parentElement!.getAttribute("aria-label") };
+        });
+        const badges = [...main.querySelectorAll("button > .-top-4")].map((b) => [b.getBoundingClientRect().width, b.getBoundingClientRect().height].map(Math.round).join("x"));
+        const style = getComputedStyle(main);
+        return { cards, badges, camera: parseFloat(style.perspective), ground: getComputedStyle(main, "::before").transform };
+      });
+    await open(page, "V2", "lions", "mid");
+    const flat = await look();
+    await open(page, v, "lions", "mid");
+    const { cards, badges, camera, ground } = await look();
+    const angle = (Number(v.split("-")[1]) * Math.PI) / 180;
+    expect(cards.length).toBe(11);
+    expect(badges).toEqual(flat.badges);
+    // The ground is turned by the same angle.
+    const turned = ground.match(/matrix3d\((.*)\)/)![1].split(",").map(Number);
+    expect(turned[5]).toBeCloseTo(Math.cos(angle), 3);
+    for (const [i, c] of cards.entries()) {
+      const [far, near] = [c.tr.x - c.tl.x, c.br.x - c.bl.x];
+      expect(far / near, `${c.name}: the far edge is a little shorter`).toBeLessThan(0.99);
+      expect(far / near, `${c.name}: and no more than that`).toBeGreaterThan(0.92);
+      expect(Math.abs(near - (flat.cards[i].br.x - flat.cards[i].bl.x)), `${c.name}: as wide as in V2`).toBeLessThan(0.5);
+      const next = cards[i + 1];
+      if (next && next.bl.x > c.br.x && Math.abs(next.bl.y - c.bl.y) < 1) expect(next.tl.x, `${c.name} and its neighbour do not touch at the far edge`).toBeGreaterThan(c.tr.x);
+      // Every upright line of the table, run on, meets at one point: straight ahead of the camera, as far up as the angle says.
+      for (const [a, b] of [[c.bl, c.tl], [c.br, c.tr]]) {
+        const up = -camera / Math.tan(angle);
+        const x = a.x + ((b.x - a.x) * (up - a.y)) / (b.y - a.y);
+        expect(Math.abs(x), `${c.name}: its side points to the shared vanishing point`).toBeLessThan(camera * 0.02);
+      }
+    }
+  });
+}
