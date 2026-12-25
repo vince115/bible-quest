@@ -65,9 +65,9 @@ export function FxNumbers({ id }: { id: CharacterId | EnemyId }) {
   );
 }
 
-/** In place of a movement: a coloured edge around the card that fades away. */
+/** In place of a movement: a coloured edge around the card, as it lies on the table, that fades away. */
 const glow = (el: HTMLElement | null, color: string) =>
-  el?.animate([{ outline: `4px solid ${color}`, outlineOffset: "2px" }, { outline: `4px solid ${color}`, outlineOffset: "2px", offset: 0.5 }, { outline: "4px solid transparent", outlineOffset: "2px" }], { duration: 800 });
+  el?.querySelector(".bq-print")?.animate([{ outline: `4px solid ${color}`, outlineOffset: "2px" }, { outline: `4px solid ${color}`, outlineOffset: "2px", offset: 0.5 }, { outline: "4px solid transparent", outlineOffset: "2px" }], { duration: 800 });
 
 /** Shakes the element each time its card is hit (HP lost, or the shield took the blow). */
 export function useHitShake(id: CharacterId | EnemyId, ref: RefObject<HTMLElement | null>) {

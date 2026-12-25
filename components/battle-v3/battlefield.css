@@ -1,0 +1,161 @@
+/* The battlefield is a table seen by one camera, which stands behind our side and looks slightly down
+   (V2.1 at 15 degrees, docs/alpha/battlefield-perspective.md).
+
+   - Far rows are laid out smaller, not scaled, so the layout, what can be tapped and where the numbers float stay right.
+   - Every .bq-lying element carries the whole camera in its own transform. --dx and --dy, set by useCamera, say where the
+     middle of the battlefield is from its near edge, so all of them share one vanishing point. (A `perspective` handed
+     down through `preserve-3d` looks the same, but Safari at times loses it on the way, and the cards stand flat.)
+   - Only what is printed on a card lies down (.bq-print). HP, status, energy and plans face the player. */
+.bq-field {
+  /* How much smaller the enemy's back row is than our cards; its front row stands a little closer. */
+  --cut: 0.12;
+  /* How far the table lies down, and how far away the camera is. From there it sees the enemy's back row 12% smaller. */
+  --lean: 15deg;
+  /* Between two cards of a row. */
+  --gap: 0.5rem;
+  --camera: calc(var(--card) * 10);
+  /* The width of one of our cards. Layout B: the enemy's back row, the enemy's front row, the table (deck and hand), our
+     front row and our back row stand one above the other, so every card is sized from the height. */
+  --card: min(6.5rem, calc((100vw - 2.5rem) / 3.4), calc((100dvh - 12rem) / 6.6));
+}
+@media (min-width: 40rem) {
+  .bq-field {
+    --gap: 1rem;
+  }
+}
+@media (min-width: 64rem) {
+  .bq-field {
+    --card: min(9rem, calc((100dvh - 10rem) / 7));
+  }
+}
+/* A phone on its side has the two formations next to each other with the table between them: two rows of height, six cards
+   and the table (10.5rem) and the buttons (6.5rem) of width. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bq-field {
+    --gap: 0.5rem;
+    --card: min(5.5rem, calc((100vw - var(--safe-l) - var(--safe-r) - 25rem) / 6), calc((100dvh - var(--bar) - 6rem) * 63 / 176));
+  }
+}
+/* A phone held upright has small cards already: half the depth. */
+@media (max-width: 639px) and (orientation: portrait) {
+  .bq-field {
+    --cut: 0.06;
+  }
+}
+
+/* The rows, far to near: --row is the size of their cards, --near how close they are (for the shadows). */
+.bq-row-enemy-back {
+  --row: calc(1 - var(--cut));
+  --near: 0.4;
+}
+.bq-row-enemy-front {
+  --row: calc(1 - var(--cut) * 0.75);
+  --near: 0.6;
+}
+.bq-row-front {
+  --row: 1;
+  --near: 0.9;
+}
+.bq-row-back {
+  --row: 1;
+  --near: 1;
+}
+/* How wide the row's cards are. On the smallest phones a far card stops shrinking at 44px, what a finger can still hit. */
+.bq-row-enemy-back,
+.bq-row-enemy-front,
+.bq-row-front,
+.bq-row-back {
+  --width: max(var(--card) * var(--row), min(var(--card), 44px));
+}
+.bq-row-card {
+  width: var(--width);
+}
+/* What an enemy is about to do, under its card: as wide as one of our cards, so no more of a name is cut off. */
+.bq-row-plan {
+  width: var(--card);
+  margin-inline: calc((var(--width) - var(--card)) / 2);
+}
+/* On a phone on its side each enemy keeps the room of a full card, so the table and the buttons do not move. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bq-row-enemy {
+    margin: calc((var(--card) - var(--width)) * 88 / 63 / 2) calc((var(--card) - var(--width)) / 2);
+  }
+}
+/* What lies on the table: it turns around its near edge. */
+.bq-lying {
+  transform-origin: 50% 100%;
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) perspective(var(--camera)) translate(calc(var(--dx, 0px) * -1), calc(var(--dy, 0px) * -1)) rotateX(var(--lean));
+}
+/* The strip of table a row stands on. It lies as its cards do, and its lines are theirs: across at their near and far
+   edges, away from the camera between them, so table and cards run to the same point. */
+.bq-row-mat {
+  --pitch: calc(var(--width) + var(--gap));
+  --line: rgb(255 236 200 / 0.2);
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  bottom: calc(var(--gap) / -2);
+  left: 50%;
+  width: calc(var(--pitch) * 7);
+  height: calc(var(--width) * 88 / 63 + var(--gap));
+  margin-left: calc(var(--pitch) * -3.5);
+  background:
+    linear-gradient(var(--line) 0 0) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(var(--line) 0 0) 0 100% / 100% 1.5px no-repeat,
+    linear-gradient(to right, var(--line) 1.5px, transparent 1.5px) calc(50% + var(--phase, 0px)) 0 / var(--pitch) 100%,
+    linear-gradient(to top, rgb(255 226 170 / 0.12), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 30% 70%, transparent);
+}
+
+/* A card's print: its shadow is longer and darker near the camera. A ring (a target) goes around it, not around its button. */
+.bq-print {
+  box-shadow:
+    var(--tw-ring-shadow, 0 0 #0000),
+    0 calc(1.2rem * var(--near)) calc(1.5rem * var(--near)) calc(-0.3rem * var(--near)) rgb(0 0 0 / calc(0.65 * var(--near)));
+}
+/* A darker card (--shade: how much light is gone). Not a brightness filter: Chrome draws a filtered card that lies down at a
+   low resolution, and its text blurs. */
+.bq-print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #000;
+  opacity: var(--shade, 0);
+  transition: opacity 0.7s;
+}
+/* The badges on the upper corners go down with the far edge. */
+.bq-badge {
+  translate: 0 calc(var(--width) * 88 / 63 * (1 - cos(var(--lean))));
+}
+
+/* The light on the table, stronger near the camera. */
+.bq-field::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 max(0rem, calc(50% - 30rem));
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(255 226 170 / 0.16), rgb(120 80 60 / 0.12) 45%, rgb(0 0 0 / 0.25));
+  mask-image: linear-gradient(to right, transparent, #000 14% 86%, transparent);
+}
+
+/* The energy deck: a pile of cards on the table. Each card under the top one shows its near edge. */
+.bq-pile {
+  --thick: min(1.3px, 26px / var(--cards));
+}
+.bq-pile-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.125rem;
+  translate: var(--off, 0px) calc(var(--k) * var(--thick) * -1);
+  background: linear-gradient(to top, #6d5a3a, #f3ead2 0.8px);
+}
+.bq-pile-card:first-child {
+  box-shadow: 0 0.5rem 0.9rem 0.1rem rgb(0 0 0 / 0.6);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .bq-pile {
+    --thick: min(0.8px, 14px / var(--cards));
+  }
+}
