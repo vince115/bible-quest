@@ -3,6 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = Number(process.env.E2E_PORT ?? 3210);
 /** E2E_STATIC=1 plays the static export on Cloudflare's local simulator instead of `next start`. */
 const STATIC = process.env.E2E_STATIC === "1";
+/** With E2E_BUILT=1 as well, it plays the files already in out/ instead of building them again. */
+const BUILT = process.env.E2E_BUILT === "1";
 
 // End-to-end tests play the production build, with the settings a player gets (no debug switches, art from /public).
 export default defineConfig({
@@ -28,7 +30,7 @@ export default defineConfig({
   ],
   webServer: {
     command: STATIC
-      ? `pnpm build:static && pnpm dlx wrangler@4.173.1 dev --ip 127.0.0.1 --port ${PORT}`
+      ? `${BUILT ? "" : "pnpm build:static && "}pnpm exec wrangler dev --ip 127.0.0.1 --port ${PORT}`
       : `pnpm build && pnpm start --hostname 127.0.0.1 --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}`,
     timeout: 240_000,

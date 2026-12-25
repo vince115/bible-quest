@@ -1,7 +1,11 @@
 // Cloudflare Workers static assets: the files of `pnpm build:static`, no code of ours on the server.
+// Deployed only by .github/workflows/staging.yml.
 {
-  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bible-quest-staging",
   "compatibility_date": "2026-12-01",
+  // One address only. A second one for every version would have to be guarded as well.
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": { "directory": "./out", "not_found_handling": "404-page" }
 }

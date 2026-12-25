@@ -1,20 +1,20 @@
 # P12 計畫：Cloudflare staging 與實機驗收
 
-2026-12-25 提出，尚未執行。沒有部署任何東西。建置方式與費用見 [Cloudflare staging 準備](cloudflare.md)。
+2026-12-25 提出。第 1 步（部署流程）已建立，其餘尚未執行，**沒有部署任何東西**。設定、部署與回復的操作見 [Staging 部署手冊](staging-deploy.md)，建置方式與費用見 [Cloudflare staging 準備](cloudflare.md)。
 
 ## 開始前需要 Product Owner 提供
 
 | 項目 | 說明 |
 |---|---|
 | 配樂授權 | 確認 2026-10-12 產生配樂時的 Suno 方案。確認前，staging 不放配樂，或只給受邀者 |
-| Cloudflare 帳號與 API token | token 只給 Workers 編輯權限，由你直接放進 GitHub 的 `staging` environment secret |
+| Cloudflare 帳號與 API token | token 只給 Workers 編輯權限，由你直接放進 GitHub 的 `staging` environment secret。步驟見[手冊](staging-deploy.md#一次性設定) |
 | 測試者 email 名單 | 用 Cloudflare Access 限制進入 |
 | 實機 | 至少一支 iPhone；最好再有一台 iPad 與一支 Android |
 
 ## 步驟
 
-1. **部署流程**：新增只能手動觸發的 GitHub workflow，建置 `pnpm build:static`，跑完檢查才部署到 `bible-quest-staging`。
-2. **先鎖後開**：先設好 Access，再部署。確認沒有登入的人打不開任何頁面與圖片。
+1. **部署流程（完成）**：`.github/workflows/staging.yml` 只能手動觸發，預設只建置與驗證。要部署還得通過授權檢查與審核者批准。
+2. **先鎖後開**：先建一個沒有遊戲內容的空白 Worker，替它設好 Access，再部署。流程在上傳前後都會以未登入的身分檢查，沒上鎖就拒絕。
 3. **自動驗收**：對 staging 網址跑同一套 E2E（Chromium 與 WebKit），檢查 404、快取標頭與 `noindex`。
 4. **實機驗收**：照下表逐項做。
 5. **真人試玩**：5–8 位沒玩過的人，不給說明，觀察他們能不能靠教學完成伊甸園並開出第一包。

@@ -71,15 +71,11 @@ E2E_STATIC=1 pnpm e2e
 | R2（若原圖與音樂改放 R2） | [每月 10 GB 儲存與 1,000 萬次讀取免費，流量免費](https://developers.cloudflare.com/r2/pricing/)；超過後每 GB 0.015 美元、每百萬次讀取 0.36 美元 | 0（素材不到 0.2 GB） |
 | 自訂網域 | 依註冊商 | staging 可先用 `workers.dev` 免費子網域 |
 
-## 建議的部署步驟（需要你操作或同意）
+## 部署步驟
 
-1. 你在 Cloudflare 建立 API token，只給 Workers 編輯權限，放進 GitHub 的 `staging` environment secret。我不經手 token。
-2. 部署到 `bible-quest-staging`，先用 `workers.dev` 網址。
-3. 用 Cloudflare Access 限制只有測試者能進入。只靠 `noindex` 擋不住拿到網址的人。
-4. 部署後用同一套 E2E 對 staging 網址跑一次，再做 [iPhone 實機檢查](browsers.md)。
-5. 出問題時，可在 Cloudflare 後台回復到前一版。
+部署流程已建立，設定、部署與回復都寫在 [Staging 部署手冊](staging-deploy.md)。
 
-建議 staging **先把素材一起打包，不依賴 R2**：一次部署就是完整版本，回復時圖片和程式不會對不上。
+staging **把素材一起打包，不依賴 R2**：一次部署就是完整版本，回復時圖片和程式不會對不上。
 
 ## 部署前要先決定
 
