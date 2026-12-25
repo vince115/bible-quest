@@ -87,7 +87,7 @@ test("clearing Eden's two rounds pays the reward, opens the ark, and the dropped
   expect(await openStages(page)).toEqual(["eden", "ark"]);
 
   await page.goto("/collection");
-  await expect(page.getByText("已收集 1 / 220 種・共 1 張")).toBeVisible();
+  await expect(page.getByText("已收集 1 / 229 種・共 1 張")).toBeVisible();
 
   await page.goto("/battle-v3");
   await expect(page.getByRole("button", { name: "留守" }).or(page.getByRole("button", { name: "✓ 出戰" }))).toHaveCount(1);

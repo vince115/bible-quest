@@ -15,16 +15,16 @@ export const TIMELINE_ERAS: { era: string; cards: Card[] }[] = [
   },
   {
     era: "exodus",
-    cards: ["jochebed", "pharaohDaughter", "moses", "zipporah", "pharaoh", "charioteer", "pharaohHost", "chariots", "chariotCaptain", "aaron", "miriam", "jethro", "mosesSinai", "korah", "caleb", "balaam", "joshua", "rahab", "jerichoKing", "walls", "wallGuard", "achan"],
+    cards: ["hebrewMidwife", "jochebed", "pharaohDaughter", "moses", "zipporah", "pharaoh", "charioteer", "pharaohHost", "chariots", "chariotCaptain", "aaron", "miriam", "jethro", "mosesSinai", "mannaGatherer", "levite", "korah", "caleb", "balaam", "joshua", "jerichoSpy", "rahab", "jerichoKing", "walls", "wallGuard", "hornPriest", "achan"],
   },
-  { era: "judges", cards: ["ehud", "deborah", "barak", "sisera", "jael", "gideon", "jephthah", "delilah", "samson", "ruth", "naomi", "boaz"] },
+  { era: "judges", cards: ["ehud", "deborah", "barak", "sisera", "jael", "gideon", "gideonWarrior", "jephthah", "delilah", "samson", "ruth", "naomi", "boaz"] },
   {
     era: "kingdom",
-    cards: ["eli", "hannah", "samuel", "saul", "jonathan", "david", "goliath", "bearer", "archer", "michal", "abigail", "joab", "nathan", "bathsheba", "uriah", "mephibosheth", "absalom", "hiramKing", "solomon", "hiramSmith", "sheba", "rehoboam", "jeroboam"],
+    cards: ["eli", "hannah", "samuel", "israelShepherd", "saul", "israelWarrior", "jonathan", "david", "goliath", "bearer", "archer", "michal", "abigail", "joab", "nathan", "bathsheba", "uriah", "mephibosheth", "absalom", "hiramKing", "solomon", "hiramSmith", "sheba", "rehoboam", "jeroboam"],
   },
   {
     era: "prophets",
-    cards: ["elijah", "ahab", "jezebel", "baalProphet", "ahabKing", "baalProphets", "jezebelQueen", "zarephath", "elisha", "shunammite", "naaman", "maid", "gehazi", "jehu", "jonah", "shipmaster", "ninevehKing", "sennacherib", "hezekiah", "isaiah", "hosea", "amos", "micah", "nahum", "habakkuk", "zephaniah", "josiah", "jeremiah", "zedekiah"],
+    cards: ["elijah", "ahab", "jezebel", "baalProphet", "ahabKing", "baalProphets", "jezebelQueen", "zarephath", "elisha", "shunammite", "naaman", "maid", "gehazi", "jehu", "jonah", "shipmaster", "ninevehKing", "sennacherib", "hezekiah", "isaiah", "hosea", "amos", "micah", "nahum", "habakkuk", "zephaniah", "josiah", "israelCraftsman", "jeremiah", "zedekiah"],
   },
   // Joel and Obadiah are undated; their placement at the end of this group is thematic.
   { era: "exile", cards: ["ezekiel", "daniel", "presidents", "princes", "lionRest", "lion", "lioness", "nebuchadnezzar", "threeFriends", "belshazzar", "darius", "cyrus", "zerubbabel", "haggai", "zechariahProphet", "ahasuerus", "vashti", "esther", "mordecai", "haman", "ezra", "artaxerxes", "nehemiah", "sanballat", "malachi", "joel", "obadiah"] },

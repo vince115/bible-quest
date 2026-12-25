@@ -9,6 +9,15 @@ export type Rarity = "N" | "R" | "SR" | "SSR" | "UR" | "GR";
 
 /** Which rarity each card is printed at. R and UR are kept for later cards (common soldiers, special editions). */
 const BASE_RARITY: Record<BaseCharacterId | BaseEnemyId, Rarity> = {
+  israelShepherd: "N",
+  israelCraftsman: "N",
+  israelWarrior: "N",
+  mannaGatherer: "N",
+  levite: "R",
+  hornPriest: "R",
+  gideonWarrior: "R",
+  hebrewMidwife: "R",
+  jerichoSpy: "R",
   hosea: "SR",
   joel: "SR",
   amos: "SR",
