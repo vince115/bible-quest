@@ -9,7 +9,7 @@ import type { BaseCharacterId, CharacterId, Element } from "@/game/v2/types";
 import { baseCharacter } from "@/game/v2/copies";
 import { useT } from "@/game/locale";
 import { CardFrame, type Ornament } from "./CardFrame";
-import { figureOnFace, frameFigure, wholeFrame, type Figure } from "./framing";
+import { figureOnFace, frameFigure, wholeFrame, type Figure, WHOLE_GROUND, WHOLE_SKY } from "./framing";
 import { Foil } from "./HoloCard";
 import { CARD_RARITY, RARITY, type Rarity } from "./rarity";
 import { ElementIcon } from "./ElementIcon";
@@ -36,7 +36,7 @@ const ART: Partial<Record<BaseCharacterId, { src: string; figure: Figure }>> = {
   mannaGatherer: { src: "/cards/mannaGatherer.jpg", figure: { cx: 0.5, head: 0.27, feet: 0.815, whole: STARTER_ASPECT } },
   levite: { src: "/cards/levite.jpg", figure: { cx: 0.47, head: 0.12, feet: 0.945, at: 0.45, whole: STARTER_ASPECT } },
   hornPriest: { src: "/cards/hornPriest.jpg", figure: { cx: 0.41, head: 0.12, feet: 0.918, at: 0.36, whole: STARTER_ASPECT } },
-  gideonWarrior: { src: "/cards/gideonWarrior.jpg", figure: { cx: 0.48, head: 0.127, feet: 0.925, at: 0.5, whole: STARTER_ASPECT } },
+  gideonWarrior: { src: "/cards/gideonWarrior.jpg", figure: { cx: 0.48, head: 0.127, feet: 0.925, at: 0.5, spread: 2.8, whole: STARTER_ASPECT } },
   hebrewMidwife: { src: "/cards/hebrewMidwife.jpg", figure: { cx: 0.495, head: 0.088, feet: 0.967, whole: 1 } },
   jerichoSpy: { src: "/cards/jerichoSpy.jpg", figure: { cx: 0.4, head: 0.235, feet: 0.795, at: 0.4, whole: STARTER_ASPECT } },
   hosea: { src: "/cards/hosea.jpg", figure: { cx: 0.5, head: 0.12, feet: 0.97 } },
@@ -444,34 +444,44 @@ const PARALLAX_ZOOM = 1.08;
 const shift = (k: number) => `translate(calc((50% - var(--px, 50%)) * ${k}), calc((50% - var(--py, 50%)) * ${k * 0.75})) scale(${PARALLAX_ZOOM})`;
 
 /**
- * A picture shown with its whole figure standing above the text. That makes it narrower than the face, so its mirror
- * image carries on past each edge: the scene continues without a seam, and only the outermost half per cent (a darker rim) is left out.
+ * A picture shown with its whole figure standing above the text. That makes it narrower than the face, so the scene
+ * carries on past its edges without a seam. To the sides it is the mirror image, `spread` times as wide, which keeps
+ * figures and what they hold off the face. Above it is only the outermost line of sky, drawn out, and below the ground
+ * in front of the feet: a plain mirror image there would show a head or feet upside down. The outermost half per cent (a darker rim) is left out.
  */
 function WholeArt({ src, alt, figure }: { src: string; alt: string; figure: Figure }) {
   const f = wholeFrame(figure);
+  const columns = [
+    { flip: 1, left: f.left, width: f.width },
+    { flip: -1, left: f.left - f.width * f.spread, width: f.width * f.spread },
+    { flip: -1, left: f.left + f.width, width: f.width * f.spread },
+  ];
+  const rows = [
+    { flip: 1, top: f.top, height: f.height },
+    { flip: -1, top: f.top - f.height * WHOLE_SKY, height: f.height * WHOLE_SKY },
+    { flip: -1, top: f.top + f.height, height: f.height * WHOLE_GROUND },
+  ];
   return (
     <>
-      {[0, -1, 1].flatMap((row) =>
-        [0, -1, 1].map((col) => {
-          const left = f.left + col * f.width;
-          const top = f.top + row * f.height;
-          if (left >= 1 || left + f.width <= 0 || top >= 1 || top + f.height <= 0) return null;
-          const main = row === 0 && col === 0;
+      {rows.flatMap((row, r) =>
+        columns.map((col, c) => {
+          if (col.left >= 1 || col.left + col.width <= 0 || row.top >= 1 || row.top + row.height <= 0) return null;
+          const main = r === 0 && c === 0;
           return (
             <div
-              key={`${row},${col}`}
+              key={`${r},${c}`}
               aria-hidden={!main}
               className="absolute overflow-hidden"
-              // A hair larger than its place on every side, so no line shows between a picture and its mirror image.
-              style={{ left: `${left * 100 - 0.4}%`, top: `${top * 100 - 0.4}%`, width: `${f.width * 100 + 0.8}%`, height: `${f.height * 100 + 0.8}%`, transform: `scale(${col ? -1 : 1}, ${row ? -1 : 1})` }}
+              // A hair larger than its place on every side, so no line shows where two pictures meet.
+              style={{ left: `${col.left * 100 - 0.4}%`, top: `${row.top * 100 - 0.4}%`, width: `${col.width * 100 + 0.8}%`, height: `${row.height * 100 + 0.8}%`, transform: `scale(${col.flip}, ${row.flip})` }}
             >
-              <CardPicture src={src} alt={main ? alt : ""} style={{ transform: "scale(1.012)" }} />
+              <CardPicture src={src} alt={main ? alt : ""} style={{ transform: "scale(1.012)", objectFit: main ? undefined : "fill" }} />
             </div>
           );
         }),
       )}
-      {/* Fades the mirror image out below the feet, where the text is. */}
-      <div aria-hidden className="absolute inset-x-0 bottom-0 top-[61%] bg-gradient-to-b from-transparent via-amber-50/85 via-25% to-amber-50" />
+      {/* Fades the ground out below the feet, where the text is. */}
+      <div aria-hidden className="absolute inset-x-0 bottom-0 top-[61%] bg-gradient-to-b from-transparent via-amber-50/90 via-20% to-amber-50" />
     </>
   );
 }

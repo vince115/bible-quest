@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { figureOnFace, frameFigure, wholeFrame } from "@/components/cards/framing";
+import { figureOnFace, frameFigure, WHOLE_GROUND, WHOLE_SKY, wholeFrame } from "@/components/cards/framing";
 import { CARD_RARITY } from "@/components/cards/rarity";
 import { TIMELINE, TIMELINE_ERAS } from "@/components/cards/timeline";
 import { translate as t } from "../i18n";
@@ -80,6 +80,23 @@ describe("starter cards", () => {
     }
     // The shared framing is untouched.
     expect(frameFigure({ cx: 0.5, head: 0.12, feet: 0.97 })).toEqual({ objectPosition: "68.3% 50%", transform: "scale(1.118)", transformOrigin: "50% 0%" });
+  });
+
+  it("does not repeat the figure where the picture is carried on past its edges", () => {
+    const faces = readFileSync("components/cards/CharacterCardFace.tsx", "utf8");
+    for (const id of ADDED) {
+      const line = faces.match(new RegExp(`${id}: \\{ src: "[^"]+", figure: \\{([^}]+)\\}`))![1];
+      const read = (key: string) => line.match(new RegExp(`\\b${key}: ([\\d.]+)`))?.[1];
+      const number = (key: string) => (read(key) === undefined ? undefined : Number(read(key)));
+      const cx = number("cx")!, head = number("head")!, feet = number("feet")!;
+      const f = wholeFrame({ cx, head, feet, whole: number("whole") ?? 928 / 1152, at: number("at"), spread: number("spread") });
+      // The mirrored centre-line at the left and the right, well off the face so that no hand or horn reaches back in.
+      expect(f.left - cx * f.width * f.spread, `${id} left`).toBeLessThan(-0.3);
+      expect(f.left + f.width + (1 - cx) * f.width * f.spread, `${id} right`).toBeGreaterThan(1.3);
+      // Above, the mirrored head is off the face; below, the mirrored soles are behind the text.
+      expect(f.top - head * f.height * WHOLE_SKY, `${id} above`).toBeLessThan(0);
+      expect(f.top + f.height + (1 - feet) * f.height * WHOLE_GROUND, `${id} below`).toBeGreaterThan(0.68);
+    }
   });
 
   for (const mode of ["team", "personal", "table"] as PoolMode[]) {
