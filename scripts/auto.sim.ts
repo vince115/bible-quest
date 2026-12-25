@@ -1,7 +1,7 @@
-// Would auto battle play better if it saved energy for one character's great skill? Today it spreads the cards. This
-// compares it with players that change only one thing: which card is attached to whom. Everything else (who strikes, when
-// to heal, when to move) stays with the auto battle, and the game itself is not changed (game/v3/auto.ts).
-// RUNS=300 SEED=1 pnpm sim scripts/auto.sim.ts      ROADS=redSea,goliath or PLAYERS="today;save for 3-cost" for some only; OUT=file to keep the tables.
+// Should auto battle save energy for one character's great skill? It once spread every card ("even"); since P10E it saves
+// one card a turn ("game", game/v3/auto.ts). This compares the two with players that change only one thing: which card is
+// attached to whom. Everything else (who strikes, when to heal, when to move) stays with the auto battle.
+// RUNS=300 SEED=1 pnpm sim scripts/auto.sim.ts      ROADS=redSea,goliath or PLAYERS="game;even" for some only; OUT=file to keep the tables.
 // PART=own plays parties of the own-cards challenge instead (the starter cards are in no stage); GROUPS=2/6 for the second of six shares.
 import { writeFileSync } from "node:fs";
 import { test } from "vitest";
@@ -98,7 +98,8 @@ const conditional = (cost: number): Player => (b, auto) => {
 };
 
 const PLAYERS: Record<string, Player | undefined> = {
-  "today": undefined,
+  "game": undefined,
+  "even": (_, auto) => auto,
   "conditional": conditional(3),
   "conditional, 2-cost and up": conditional(2),
   "save for 3-cost": saving(3),

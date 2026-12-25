@@ -12,6 +12,7 @@ import type { BaseCharacterId, CharacterId, StageId } from "@/game/v2/types";
 import type { Board } from "@/game/v3/engine";
 import { COLLECTIBLE } from "@/game/v3/gacha";
 import { usableLineup } from "@/game/v3/lineups";
+import { nextBoardAutoAction } from "@/game/v3/auto";
 import { at, mean, one, pct, simulate, table, type Player } from "./simulate";
 
 const RUNS = Number(process.env.RUNS ?? 200); // for each battle
@@ -82,7 +83,8 @@ const GROUPS: Record<string, Party> = {
 function watch() {
   const seen = { turns: 0, hand: 0, unspent: 0, attached: 0, healed: 0, peak: [] as number[], capped: 0, drawn: 0 };
   let last: Board | null = null, peak = 0;
-  const player: Player = (b, auto) => {
+  const player: Player = (b) => {
+    const auto = nextBoardAutoAction(b); // the game's own auto battle, only watched
     const s = b.battle;
     // The battle log only grows: a shorter one is another battle.
     if (last && s.seq < last.battle.seq) {

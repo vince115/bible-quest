@@ -110,7 +110,15 @@ export const useBattleV3Store = create<BattleV3Store>((set, get) => {
     if (board && !resolving) commit(fn(board));
   };
 
+  // One timer for the auto battle's next step: switching it off and on again must not leave two of them playing.
+  let next: ReturnType<typeof setTimeout> | undefined;
+  const autoStepLater = (runId: number) => {
+    clearTimeout(next);
+    next = setTimeout(() => autoStep(runId), AUTO_STEP_DELAY / get().autoSpeed);
+  };
+
   const autoStep = (runId: number) => {
+    clearTimeout(next);
     const { auto, board, resolving } = get();
     if (!auto || get().runId !== runId || !board || board.battle.result !== "ongoing" || resolving) return;
     const action = nextBoardAutoAction(board);
@@ -129,7 +137,7 @@ export const useBattleV3Store = create<BattleV3Store>((set, get) => {
             ? basicAttackOnBoard(b, action.who, action.target)
             : castOnBoard(b, action.skill, action.target),
     );
-    setTimeout(() => autoStep(runId), AUTO_STEP_DELAY / get().autoSpeed);
+    autoStepLater(runId);
   };
 
   return {
@@ -208,7 +216,7 @@ export const useBattleV3Store = create<BattleV3Store>((set, get) => {
       setTimeout(() => {
         if (get().runId !== runId) return;
         set({ board: startNextBoardTurn(get().board!), resolving: false });
-        if (get().auto) setTimeout(() => autoStep(runId), AUTO_STEP_DELAY / get().autoSpeed);
+        if (get().auto) autoStepLater(runId);
       }, get().auto ? AUTO_TURN_DELAY / get().autoSpeed : RULES_V2.stepDelay);
     },
     setAuto: (on) => {
