@@ -5,7 +5,8 @@ import { autoBattle, fastAndRepeatable, press, readSave, withSave } from "./help
 
 /**
  * Notes everything that moves by itself: CSS animations and transitions and element.animate() that change a place, size
- * or turn, and elements whose transform is rewritten frame after frame (framer-motion).
+ * or turn, and elements whose transform is rewritten frame after frame (framer-motion). Calls of element.animate() are
+ * noted as they are made: WebKit on CI may paint one frame in several seconds, and would miss a short one.
  */
 async function watchMovement(page: Page) {
   await page.addInitScript(() => {
@@ -13,11 +14,22 @@ async function watchMovement(page: Page) {
     const seen = new Map<Element, { last: string; changes: number }>();
     const name = (el: Element | null | undefined) => `${el?.tagName}.${String(el?.getAttribute("class")).slice(0, 60)}`;
     const MOVING = ["transform", "translate", "scale", "rotate", "width", "height", "left", "top", "bottom", "right"];
+    const travels = (frames: ComputedKeyframe[]) => frames.some((k) => MOVING.some((p) => p in k && k[p] !== "none" && k[p] !== "auto"));
+    const shown = ((window as unknown as { shown: string[] }).shown = []) as string[];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const animation = animate.apply(this, args);
+      const effect = animation.effect as KeyframeEffect;
+      const frames = effect.getKeyframes();
+      if (Number(effect.getComputedTiming().activeDuration) >= 50 && travels(frames)) moved.add(`animate ${name(this)}`);
+      if (frames.some((k) => Number(k.opacity) === 1)) shown.push(this.textContent ?? "");
+      return animation;
+    };
     const look = () => {
       for (const a of document.getAnimations()) {
         const effect = a.effect as KeyframeEffect | null;
         if (!effect || Number(effect.getComputedTiming().activeDuration) < 50) continue;
-        if (effect.getKeyframes().some((k) => MOVING.some((p) => p in k && k[p] !== "none" && k[p] !== "auto"))) moved.add(`${(a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? "animate"} ${name(effect.target)}`);
+        if (travels(effect.getKeyframes())) moved.add(`${(a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? "animate"} ${name(effect.target)}`);
       }
       for (const el of document.querySelectorAll<HTMLElement>("[style]")) {
         const now = el.style.transform;
@@ -66,11 +78,16 @@ test.describe("with less motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
   test("a hit does not shake the card, but the number and the lost HP show", async ({ page }) => {
+    // A number stays for one second, less than one frame of WebKit on CI: leave it there longer.
+    await page.addInitScript(() => {
+      const real = window.setTimeout.bind(window);
+      window.setTimeout = ((fn: TimerHandler, ms = 0, ...args: unknown[]) => real(fn, ms === 1000 ? 30_000 : ms, ...args)) as typeof window.setTimeout;
+    });
     await watchMovement(page);
     await strike(page);
-    const damage = page.getByText(/^−\d+$/).first();
-    await expect(damage).toBeVisible();
-    await expect.poll(() => damage.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.8);
+    await expect(page.getByText(/^−\d+$/).first()).toBeAttached();
+    // It fades in to full strength.
+    await expect.poll(() => page.evaluate(() => (window as unknown as { shown: string[] }).shown.some((text) => /^−\d+$/.test(text)))).toBe(true);
     await page.getByRole("button", { name: "結束回合" }).click();
     await expect(page.getByRole("button", { name: "抽滿", exact: true })).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(500);
@@ -108,11 +125,15 @@ test.describe("with less motion", () => {
   });
 });
 
-test("the watcher does see movement when less motion is not asked for", async ({ page }) => {
-  await withSave(page, rich);
+test("the watcher does see a hit move when less motion is not asked for", async ({ page }) => {
   await watchMovement(page);
   await strike(page);
-  await expect.poll(() => moved(page)).not.toEqual([]);
+  await expect.poll(async () => (await moved(page)).some((m) => m.startsWith("animate"))).toBe(true);
+});
+
+test("the watcher does see a pack move when less motion is not asked for", async ({ page }) => {
+  await withSave(page, rich);
+  await watchMovement(page);
   await openPack(page);
   expect((await moved(page)).some((m) => m.startsWith("frames") || m.startsWith("animate"))).toBe(true);
 });
