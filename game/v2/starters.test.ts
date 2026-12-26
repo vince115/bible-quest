@@ -84,6 +84,20 @@ describe("starter cards", () => {
     }
   });
 
+  it("draws every head about as large as on the older cards, crouching or standing", () => {
+    // From the top of the head to the chin, measured on each picture. David, Joshua, Boaz and Peter come to 0.13-0.15 of the face.
+    const heads: Record<string, number> = { israelShepherd: 0.097, israelCraftsman: 0.113, israelWarrior: 0.095, mannaGatherer: 0.182, levite: 0.102, hornPriest: 0.1, gideonWarrior: 0.104, hebrewMidwife: 0.12, jerichoSpy: 0.13 };
+    const faces = readFileSync("components/cards/CharacterCardFace.tsx", "utf8");
+    for (const id of ADDED) {
+      const line = faces.match(new RegExp(`${id}: \\{ src: "[^"]+", figure: (\\{.+\\}) \\},`))!;
+      const figure: Figure = JSON.parse(line[1].replace(/(\w+):/g, '"$1":'));
+      const face = figureOnFace(figure);
+      const size = (heads[id] * (face.bottom - face.top)) / (figure.feet - figure.head);
+      expect(size, id).toBeGreaterThan(0.095);
+      expect(size, id).toBeLessThan(0.15);
+    }
+  });
+
   it("leaves the framing of the older cards as it was", () => {
     expect(frameFigure({ cx: 0.5, head: 0.12, feet: 0.97 })).toEqual({ objectPosition: "68.3% 50%", transform: "scale(1.118)", transformOrigin: "50% 0%" });
     expect(dropOf({ cx: 0.5, head: 0.02, feet: 0.97 })).toBe(0);
