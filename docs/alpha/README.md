@@ -4,7 +4,8 @@
 - [過紅海專屬牌庫](deck-red-sea.md) 不採用，維持共用牌庫
 - [GR 收藏成就](gr-achievements.md) 已實作
 - [初階卡牌擴充](starter-cards.md) 已實作
-- [第二批小角色](second-set.md) 待確認（229 → 248 張）
+- [第二批小角色](second-set.md) 已實作（229 → 248 張）
+- [第三批角色與美術規格審查](third-set-review.md) 待確認
 - [新卡池平衡驗證](starter-balance.md) 已確認
 - [自動戰鬥儲能策略](auto-battle.md) 已實作
 - [新手教學](first-steps-guide.md) 已實作
