@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { dropOf, type Figure, figureOnFace, frameFigure } from "@/components/cards/framing";
+import { dropOf, type Figure, figureOnFace, frameFigure, skyStretchOf } from "@/components/cards/framing";
 import { CARD_RARITY } from "@/components/cards/rarity";
 import { TIMELINE, TIMELINE_ERAS } from "@/components/cards/timeline";
 import { translate as t } from "../i18n";
@@ -21,6 +21,26 @@ const CARDS: Record<string, { rarity: "N" | "R"; no: string; pack: string }> = {
   gideonWarrior: { rarity: "R", no: "191", pack: "judges" },
   hebrewMidwife: { rarity: "R", no: "192", pack: "exodus" },
   jerichoSpy: { rarity: "R", no: "193", pack: "exodus" },
+  // The second set (BQ-194 to BQ-212).
+  jabal: { rarity: "N", no: "194", pack: "creation" },
+  jubal: { rarity: "N", no: "195", pack: "creation" },
+  abrahamServant: { rarity: "R", no: "196", pack: "patriarchs" },
+  cupbearer: { rarity: "N", no: "197", pack: "patriarchs" },
+  shamgar: { rarity: "R", no: "198", pack: "judges" },
+  purah: { rarity: "N", no: "199", pack: "judges" },
+  reaper: { rarity: "N", no: "200", pack: "judges" },
+  armourBearer: { rarity: "N", no: "201", pack: "kingdom" },
+  fourLepers: { rarity: "N", no: "202", pack: "prophets" },
+  baruch: { rarity: "R", no: "203", pack: "prophets" },
+  ebedMelech: { rarity: "R", no: "204", pack: "prophets" },
+  danielSteward: { rarity: "N", no: "205", pack: "exile" },
+  wallBuilder: { rarity: "N", no: "206", pack: "exile" },
+  canaServant: { rarity: "N", no: "207", pack: "ministry" },
+  hemWoman: { rarity: "R", no: "208", pack: "ministry" },
+  pilateWife: { rarity: "R", no: "209", pack: "passion" },
+  tombGuard: { rarity: "N", no: "210", pack: "passion" },
+  eutychus: { rarity: "N", no: "211", pack: "church" },
+  paulNephew: { rarity: "N", no: "212", pack: "church" },
 };
 const ADDED = Object.keys(CARDS) as BaseCharacterId[];
 const rng = () => 0.5;
@@ -80,13 +100,15 @@ describe("starter cards", () => {
       expect(eyes.x, id).toBeCloseTo(figure.focus!.at ?? 1 / 3, 2);
       expect(eyes.top, id).toBeCloseTo(0.25, 2);
       // The sky mirrored above a lowered picture shows no upside-down head.
-      expect(dropOf(figure), id).toBeLessThan(figureOnFace(figure).top - dropOf(figure));
+      expect(dropOf(figure) / skyStretchOf(figure), id).toBeLessThan(figureOnFace(figure).top - dropOf(figure));
+      expect(skyStretchOf(figure), id).toBeLessThan(2.6);
     }
   });
 
   it("draws every head about as large as on the older cards, crouching or standing", () => {
     // From the top of the head to the chin, measured on each picture. David, Joshua, Boaz and Peter come to 0.13-0.15 of the face.
-    const heads: Record<string, number> = { israelShepherd: 0.097, israelCraftsman: 0.113, israelWarrior: 0.095, mannaGatherer: 0.182, levite: 0.102, hornPriest: 0.1, gideonWarrior: 0.104, hebrewMidwife: 0.12, jerichoSpy: 0.13 };
+    const heads: Record<string, number> = { israelShepherd: 0.097, israelCraftsman: 0.113, israelWarrior: 0.095, mannaGatherer: 0.182, levite: 0.102, hornPriest: 0.1, gideonWarrior: 0.104, hebrewMidwife: 0.12, jerichoSpy: 0.13,
+      jabal: 0.114, jubal: 0.117, abrahamServant: 0.119, cupbearer: 0.106, shamgar: 0.107, purah: 0.12, reaper: 0.112, armourBearer: 0.109, fourLepers: 0.123, baruch: 0.111, ebedMelech: 0.111, danielSteward: 0.134, wallBuilder: 0.121, canaServant: 0.119, hemWoman: 0.102, pilateWife: 0.107, tombGuard: 0.097, eutychus: 0.117, paulNephew: 0.121 };
     const faces = readFileSync("components/cards/CharacterCardFace.tsx", "utf8");
     for (const id of ADDED) {
       const line = faces.match(new RegExp(`${id}: \\{ src: "[^"]+", figure: (\\{.+\\}) \\},`))!;
@@ -121,7 +143,7 @@ describe("starter cards", () => {
             const e = STARTER_EFFECTS[skill];
             const got = e?.to === "self" ? who : "david";
             if (e?.heal) expect(out.party[got].hp).toBe(s.party[got].hp + e.heal);
-            if (e?.shield) expect(out.party[got].shield).toBe(e.shield);
+            if (e?.shield) expect(out.party[got].shield).toBe(e.shield + (e.bare ?? 0));
             if (e?.draw) expect(out.hand.length).toBe(s.hand.length + e.draw);
             if (mode === "table") {
               const color = ({ attack: "red", guard: "green", faith: "blue" } as const)[tableKind(skill)];
@@ -184,15 +206,81 @@ describe("starter cards", () => {
     expect(castSkill(manna, "gatherByEating", undefined, rng).hand).toHaveLength(4);
   });
 
+  it("second set: gives more in the right company", () => {
+    const after = (party: CharacterId[], skill: SkillId, target?: CharacterId) => {
+      const s = ready(party);
+      s.party.david.hp = MAX_HP.david - 60;
+      return castSkill(s, skill, target, rng);
+    };
+    const healed = (s: BattleState) => s.party.david.hp - (MAX_HP.david - 60);
+    for (const [owner, skill, friends] of [
+      ["reaper", "leaveHandfuls", ["ruth", "naomi", "boaz"]], ["danielSteward", "pulseAndWater", ["daniel", "threeFriends"]],
+      ["canaServant", "drawOut", ["jesus", "jesusUR", "mary"]], ["eutychus", "breakBread", ["paul"]],
+    ] as [CharacterId, SkillId, CharacterId[]][]) {
+      expect(healed(after([owner, "david", "eve"], skill, "david")), skill).toBe(20);
+      for (const friend of friends) expect(healed(after([owner, "david", friend], skill, "david")), `${skill} ${friend}`).toBe(40);
+    }
+    expect(after(["wallBuilder", "david", "nehemiah"], "workOnWall", "david").party.david.shield).toBe(40);
+    expect(after(["paulNephew", "david", "paul"], "toldPaul", "david").party.david.shield).toBe(30);
+    expect(after(["purah", "david", "gideon"], "strengthenHands", "david").party.david.cards!.red).toHaveLength(3);
+    expect(after(["danielSteward", "david", "daniel"], "proveTenDays", "david").party.david.cards!.blue).toHaveLength(3);
+    const filled = after(["canaServant", "david", "mary"], "fillToBrim", "david").party.david.cards!;
+    expect([filled.red.length, filled.blue.length]).toEqual([2, 2]);
+    expect(after(["cupbearer", "david", "joseph"], "rememberJoseph").hand).toHaveLength(5);
+    for (const friend of ["abraham", "isaac", "rebekah"] as CharacterId[]) expect(after(["abrahamServant", "david", friend], "prayAtWell").hand).toHaveLength(5);
+    const woman = ready(["hemWoman", "david", "jesus"]);
+    woman.party.hemWoman.hp = 10;
+    expect(castSkill(woman, "touchGarment", undefined, rng).party.hemWoman.hp).toBe(70);
+    expect(skillDamage(ready(["armourBearer", "david", "eve"]), "followHim")).toBe(20);
+    expect(skillDamage(ready(["armourBearer", "david", "jonathan"]), "followHim")).toBe(40);
+    expect(skillDamage(ready(["baruch", "david", "eve"]), "readRoll")).toBe(10);
+    expect(skillDamage(ready(["baruch", "david", "jeremiah"]), "readRoll")).toBe(20);
+  });
+
+  it("second set: reads the board and pays its price", () => {
+    const shamgar = ready(["shamgar", "david", "eve"]);
+    const standing = Object.values(shamgar.enemies).filter((e) => e.hp > 0);
+    expect(standing.length).toBeGreaterThanOrEqual(3);
+    expect(skillDamage(shamgar, "oxGoad")).toBe(20);
+    standing.slice(2).forEach((e) => (e.hp = 0));
+    expect(skillDamage(shamgar, "oxGoad")).toBe(10);
+
+    const guard = ready(["tombGuard", "david", "eve"]);
+    expect(skillDamage(guard, "watchSet")).toBe(20);
+    guard.party.tombGuard.hp = MAX_HP.tombGuard;
+    expect(skillDamage(guard, "watchSet")).toBe(30);
+    guard.party.david.shield = 10;
+    expect(castSkill(guard, "sealStone", "david", rng).party.david.shield).toBe(20);
+
+    for (const [owner, skill, field] of [["ebedMelech", "drawnUp", "hp"], ["pilateWife", "nothingToDo", "shield"]] as const) {
+      const s = ready([owner, "david", "eve"]);
+      s.party.david.hp = MAX_HP.david / 2;
+      expect(castSkill(s, skill, "david", rng).party.david[field] - s.party.david[field], skill).toBe(40);
+    }
+
+    const builder = ready(["wallBuilder", "david", "eve"]);
+    expect(castSkill(builder, "weaponInHand", skillTargets(builder, "weaponInHand")[0], rng).party.wallBuilder.shield).toBe(10);
+    expect(castSkill(ready(["jabal", "david", "eve"]), "pitchTents", "david", rng).party.jabal.shield).toBe(10);
+    const woman = ready(["hemWoman", "david", "eve"]);
+    expect(castSkill(woman, "thyFaith", "david", rng).party.hemWoman.hp).toBe(woman.party.hemWoman.hp + 10);
+
+    const wife = ready(["pilateWife", "david", "eve"]);
+    expect(castSkill(wife, "sufferedInDream", undefined, rng).party.pilateWife.hp).toBe(wife.party.pilateWife.hp - 10);
+    wife.party.pilateWife.hp = 5; // it never takes her last HP
+    expect(castSkill(wife, "sufferedInDream", undefined, rng).party.pilateWife.hp).toBe(1);
+  });
+
   it("steadies the shaken", () => {
     const shaken = (party: CharacterId[]) => {
       const s = ready(party);
       s.party.david.shaken = s.party.eve.shaken = true;
       return s;
     };
-    const sheep = castSkill(shaken(["israelShepherd", "david", "eve"]), "seekLostSheep", "david", rng);
-    expect([sheep.party.david.shaken, sheep.party.eve.shaken]).toEqual([false, true]);
-    for (const [owner, skill, target] of [["hornPriest", "ramsHorns", "david"], ["gideonWarrior", "trumpetShout", undefined]] as const) {
+    for (const [owner, skill] of [["israelShepherd", "seekLostSheep"], ["jubal", "playHarp"], ["purah", "strengthenHands"], ["ebedMelech", "drawnUp"], ["paulNephew", "heardAmbush"]] as const) {
+      const one = castSkill(shaken([owner, "david", "eve"]), skill, "david", rng);
+      expect([one.party.david.shaken, one.party.eve.shaken], skill).toEqual([false, true]);
+    }
+    for (const [owner, skill, target] of [["hornPriest", "ramsHorns", "david"], ["gideonWarrior", "trumpetShout", undefined], ["jubal", "playPipe", undefined], ["shamgar", "savedIsrael", undefined], ["fourLepers", "dayOfTidings", "david"], ["eutychus", "aliveAgain", undefined]] as const) {
       const out = castSkill(shaken([owner, "david", "eve"]), skill, target, rng);
       expect([out.party.david.shaken, out.party.eve.shaken]).toEqual([false, false]);
     }

@@ -1,6 +1,6 @@
 // Auto-battle: picks the player's next action from the current state, one step at a time.
 // Heuristic, not optimal: it saves Faith for Sling Stone and answers Goliath's telegraphed threats.
-import { CARDS_V2, CHARACTER_SKILLS, ENEMY_ORDER, energyCap, MAX_HP, mpCap, RULES_V2 as R, SHAKES, SKILLS, tableKind } from "./data";
+import { CARDS_V2, CHARACTER_SKILLS, ENEMY_ORDER, energyCap, MAX_HP, mpCap, RULES_V2 as R, SHAKES, SKILLS, STARTER_EFFECTS, tableKind } from "./data";
 import { actionBase, attachedTotal, attackableEnemies, bossOf, canBasicAttack, cardsOf, cardValue, energyColor, enemyAlive, goodDamage, guardOf, hitsEveryone, isAlive, mpCost, payment, playableHand, shooterOf, skillBlockReason, skillDamage, skillTargetKind, skillTargets, spCost, type Target } from "./engine";
 import type { BattleState, CharacterId, EnemyId, SkillId } from "./types";
 
@@ -47,6 +47,9 @@ function cainTargeted(s: BattleState): boolean {
   if (s.archerTarget === "cain" && shooter && enemyAlive(s, shooter)) return true;
   return bossHits(s, "cain");
 }
+
+/** The first starter cards' supports, each with its own line in nextAutoAction. */
+const HAND_WRITTEN = new Set<SkillId>(["rodAndStaff", "seekLostSheep", "repairBreaches", "setInArray", "dailyBread", "gatherByEating", "keepTabernacle", "tabernacleService", "compassCity", "ramsHorns", "savedAlive", "dealtWell", "hideInMountain"]);
 
 function attackTarget(s: BattleState, skill: SkillId): EnemyId | undefined {
   const options = attackableEnemies(s);
@@ -618,6 +621,35 @@ export function nextAutoAction(real: BattleState): AutoAction {
   if (s.hand.length < R.maxHand && canCast(s, "gatherByEating")) return { type: "cast", skill: "gatherByEating" };
   if ((shaky || ENEMY_ORDER.filter((id) => enemyAlive(s, id)).length >= 2) && canCast(s, "trumpetShout")) return { type: "cast", skill: "trumpetShout" };
 
+  // The starter cards of the second set are played from their data, in the same order: mend, cover, energy, then draw.
+  const second = s.lineup.filter((id) => isAlive(s, id) && !s.party[id].acted).flatMap((id) => CHARACTER_SKILLS[id].filter((k) => STARTER_EFFECTS[k] && !HAND_WRITTEN.has(k)).map((skill) => ({ id, skill, e: STARTER_EFFECTS[skill]! })));
+  const mine = (e: { to: string }) => e.to === "self";
+  for (const { id, skill, e } of second) {
+    if (!e.heal) continue;
+    if (mine(e)) {
+      if (missing(id) >= e.heal && canCast(s, skill)) return { type: "cast", skill };
+      continue;
+    }
+    const hurt = others(skill).filter((x) => missing(x) >= Math.max(20, e.heal!)).sort((a, b) => s.party[a].hp / MAX_HP[a] - s.party[b].hp / MAX_HP[b])[0];
+    if (hurt && canCast(s, skill, hurt)) return { type: "cast", skill, target: hurt };
+  }
+  for (const { skill, e } of second) {
+    if (!e.shield || !threatened) continue;
+    if (mine(e)) {
+      if (e.draw && canCast(s, skill)) return { type: "cast", skill }; // the ones who only brace strike first
+    } else if (inDanger && others(skill).includes(inDanger) && canCast(s, skill, inDanger)) return { type: "cast", skill, target: inDanger };
+  }
+  for (const { skill, e } of second) {
+    const short = (e.faith && shortOf(skill, "faith")) || (e.attack && shortOf(skill, "attack")) || (shaky && e.to === "otherAlly" && (e.cleanseAll || e.cleanse) && others(skill).find((x) => e.cleanseAll || s.party[x].shaken));
+    if (short && canCast(s, skill, short)) return { type: "cast", skill, target: short };
+  }
+  for (const { id, skill, e } of second) {
+    const draws = e.draw && s.hand.length < R.maxHand && (!e.selfLoss || s.party[id].hp > 40);
+    if (!draws && !(shaky && e.cleanseAll)) continue;
+    const target = mine(e) ? undefined : (weakest && others(skill).includes(weakest) ? weakest : others(skill)[0]);
+    if ((mine(e) || target) && canCast(s, skill, target)) return { type: "cast", skill, target };
+  }
+
   // 5b. Eve's Helper: an ally who has already acted strikes again if there is energy for it (David first).
   const again = (["david", "jonathan", "adam", "cain", "samuel"] as CharacterId[]).find(
     (id) => canCast(s, "helper", id) && CHARACTER_SKILLS[id].some((k) => SKILLS[k].damage && (k === "slingStone" ? s.energy.faith >= SKILLS.slingStone.cost : s.energy.attack > 0)),
@@ -650,13 +682,14 @@ export function nextAutoAction(real: BattleState): AutoAction {
   if (enemyAlive(s, boss) && canCast(s, "pilum", boss)) return { type: "cast", skill: "pilum", target: boss };
   if (enemyAlive(s, boss) && canCast(s, "sealedLetters", boss)) return { type: "cast", skill: "sealedLetters", target: boss };
   if (s.goliath.charging && attackableEnemies(s).includes(boss) && canCast(s, "purgeIdols", boss)) return { type: "cast", skill: "purgeIdols", target: boss };
-  for (const skill of [...(s.lineup.some((id) => id === "moses" || id === "mosesSinai" || id === "aaron") ? [] : ["strangeCensers" as const]), ...(isAlive(s, "achan") && s.party.achan.hp > R.achorCost + 30 ? ["troubleOfAchor" as const] : []), ...(s.lineup.some((id) => id === "deborah" || id === "barak") ? [] : ["ironChariots" as const]), ...(isAlive(s, "absalom") ? [] : ["threeDarts" as const]), ...(isAlive(s, "herodAgrippa") && s.party.herodAgrippa.hp > R.voiceCost + 30 ? ["voiceOfGod" as const] : []), ...(isAlive(s, "uriah") && s.party.uriah.hp > R.hottestBetrayed + 30 ? ["hottestBattle" as const] : []), ...(isAlive(s, "jephthah") && s.party.jephthah.hp > R.vowCost + 30 ? ["rashVow" as const] : []), ...(isAlive(s, "herodGreat") && s.party.herodGreat.hp > R.wrothCost + 30 ? ["exceedingWroth" as const] : []), ...(s.lineup.includes("hezekiah") ? [] : ["fencedCities" as const]), "arrowVolley", "gladius", ...(s.lineup.includes("johnBaptist") ? [] : ["heldGrudge" as const]), "insurrection", "rentClothes", "cunningHunter", "fiftyMen", "captainOfHost", "sevenTimesHotter", ...(s.lineup.includes("samson") ? [] : ["whereinStrength" as const]), ...(s.lineup.some((id) => id === "esther" || id === "mordecai") ? [] : ["hamansDecree" as const]), "callOnBaal", "pursued", "atThyWord", ...(s.party.mockingThief.hp > R.railCost + 10 ? ["railedOn" as const] : []), "saveThyself", "faithWorks", "castGarment", "purgeIdols", "thouArtTheMan", "fireInBones", "thisMountain", "saintsCome", "tentPeg", "leftHanded", "drivethFuriously", "notByMight", "downTabor", "zeal", "swordOfSpirit", "centurionCommand", "drawSword", "axe", "stoneCut", "callOnLord", "manOfWar", "allPower", "comeOut", "greatFlood", "wrestle", "sling", "spearThrust", "venom", "sword", "till", "offering", "faithOffering", "harvest", "bash", "rebuke", "timbrel", "jawbone", "javelin", "nineveh", "sendMe", "swordAndTrowel", "thunder", "boanerges", "gracePower", "samaria", "stirUpGift", "tentRope", "mightyScriptures", "profitable", "nowProfitable", "pebble", "moneyBag", "twoHundredPence", "noGuile", "oneOfTwelve", "contendFaith", "withEleven", "captainsHorsemen", "scorpions", "kingsSeal", "mocked", "needWitness", "breakPitchers", "longSpear", "malletBlow"] as SkillId[]) {
+  for (const skill of [...(s.lineup.some((id) => id === "moses" || id === "mosesSinai" || id === "aaron") ? [] : ["strangeCensers" as const]), ...(isAlive(s, "achan") && s.party.achan.hp > R.achorCost + 30 ? ["troubleOfAchor" as const] : []), ...(s.lineup.some((id) => id === "deborah" || id === "barak") ? [] : ["ironChariots" as const]), ...(isAlive(s, "absalom") ? [] : ["threeDarts" as const]), ...(isAlive(s, "herodAgrippa") && s.party.herodAgrippa.hp > R.voiceCost + 30 ? ["voiceOfGod" as const] : []), ...(isAlive(s, "uriah") && s.party.uriah.hp > R.hottestBetrayed + 30 ? ["hottestBattle" as const] : []), ...(isAlive(s, "jephthah") && s.party.jephthah.hp > R.vowCost + 30 ? ["rashVow" as const] : []), ...(isAlive(s, "herodGreat") && s.party.herodGreat.hp > R.wrothCost + 30 ? ["exceedingWroth" as const] : []), ...(s.lineup.includes("hezekiah") ? [] : ["fencedCities" as const]), "arrowVolley", "gladius", ...(s.lineup.includes("johnBaptist") ? [] : ["heldGrudge" as const]), "insurrection", "rentClothes", "cunningHunter", "fiftyMen", "captainOfHost", "sevenTimesHotter", ...(s.lineup.includes("samson") ? [] : ["whereinStrength" as const]), ...(s.lineup.some((id) => id === "esther" || id === "mordecai") ? [] : ["hamansDecree" as const]), "callOnBaal", "pursued", "atThyWord", ...(s.party.mockingThief.hp > R.railCost + 10 ? ["railedOn" as const] : []), "saveThyself", "faithWorks", "castGarment", "purgeIdols", "thouArtTheMan", "fireInBones", "thisMountain", "saintsCome", "tentPeg", "leftHanded", "drivethFuriously", "notByMight", "downTabor", "zeal", "swordOfSpirit", "centurionCommand", "drawSword", "axe", "stoneCut", "callOnLord", "manOfWar", "allPower", "comeOut", "greatFlood", "wrestle", "sling", "spearThrust", "venom", "sword", "till", "offering", "faithOffering", "harvest", "bash", "rebuke", "timbrel", "jawbone", "javelin", "nineveh", "sendMe", "swordAndTrowel", "thunder", "boanerges", "gracePower", "samaria", "stirUpGift", "tentRope", "mightyScriptures", "profitable", "nowProfitable", "pebble", "moneyBag", "twoHundredPence", "noGuile", "oneOfTwelve", "contendFaith", "withEleven", "captainsHorsemen", "scorpions", "kingsSeal", "mocked", "needWitness", "breakPitchers", "followHim", "weaponInHand", "watchSet", "oxGoad", "readRoll", "longSpear", "malletBlow"] as SkillId[]) {
     const target = attackTarget(s, skill);
     if (target && enemyAlive(s, target) && canCast(s, skill, target)) return { type: "cast", skill, target };
   }
 
   // The starter cards with no blow to strike: brace, hide, or call out alone.
   if (threatened && canCast(s, "setInArray")) return { type: "cast", skill: "setInArray" };
+  if (threatened && canCast(s, "savedIsrael")) return { type: "cast", skill: "savedIsrael" };
   if (threatened && canCast(s, "hideInMountain")) return { type: "cast", skill: "hideInMountain" };
   if (canCast(s, "trumpetShout")) return { type: "cast", skill: "trumpetShout" };
 

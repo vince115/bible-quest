@@ -1,4 +1,4 @@
-// The packs before and after the nine starter cards (BQ-185 to BQ-193): 220 cards against 229. Rarities, repeats, how
+// The packs before and after the second set of small cards (BQ-194 to BQ-212): 229 cards against 248. Rarities, repeats, how
 // many packs and clears the 40, 80 and 120 kind milestones take, and what a new player needs for a party that wins.
 // The game itself is not changed. RUNS=1000 SEED=1 pnpm sim scripts/pools.sim.ts      PART=odds, packs, marks, player or newcomer; OUT=file to keep the tables.
 import { writeFileSync } from "node:fs";
@@ -15,7 +15,7 @@ const SEED = Number(process.env.SEED ?? 1);
 const PART = process.env.PART;
 const TIERS: Rarity[] = ["N", "R", "SR", "SSR", "UR"];
 const MARKS = [40, 80, 120];
-const NEW = new Set<CharacterId>(["israelShepherd", "israelCraftsman", "israelWarrior", "mannaGatherer", "levite", "hornPriest", "gideonWarrior", "hebrewMidwife", "jerichoSpy"]);
+const NEW = new Set<CharacterId>(["jabal", "jubal", "abrahamServant", "cupbearer", "shamgar", "purah", "reaper", "armourBearer", "fourLepers", "baruch", "ebedMelech", "danielSteward", "wallBuilder", "canaServant", "hemWoman", "pilateWife", "tombGuard", "eutychus", "paulNephew"]);
 const p1 = (n: number) => `${(n * 100).toFixed(1)}%`;
 
 /** The cards of each pack by rarity, with or without the new ones. */
@@ -33,8 +33,8 @@ function openOld(pack: PackKind, random: () => number, cards: Map<Rarity, Charac
 }
 const before = cardsBy(false);
 const POOLS: Record<string, (p: PackKind, random: () => number) => CharacterId[]> = {
-  "220": (p, random) => openOld(p, random, before.get(p.id)!),
-  "229": (p, random) => openPack(p, random),
+  "229": (p, random) => openOld(p, random, before.get(p.id)!),
+  "248": (p, random) => openPack(p, random),
 };
 
 /** What the odds come to for one pack: how many cards of each rarity, worked out rather than drawn. */
@@ -53,7 +53,7 @@ function expected(cards: Map<Rarity, CharacterId[]>) {
 
 function odds(): string[] {
   const now = cardsBy(true);
-  const rows = PACKS.flatMap((p) => ([["220", before], ["229", now]] as const).map(([name, pools]) => {
+  const rows = PACKS.flatMap((p) => ([["229", before], ["248", now]] as const).map(([name, pools]) => {
     const cards = pools.get(p.id)!, n = expected(cards);
     return [p.id, name, TIERS.map((r) => `${r}${cards.get(r)!.length}`).join(" "), ...TIERS.map((r) => n[r].toFixed(2)), ...TIERS.map((r) => (cards.get(r)!.length ? p1(n[r] / cards.get(r)!.length) : "–"))];
   }));
@@ -93,7 +93,7 @@ function marks(): string[] {
   const ways: Record<string, PackKind[]> = { "nine kinds in turn": PACKS, "only the kingdom pack": PACKS.filter((p) => p.id === "kingdom") };
   const rows: (string | number)[][] = [];
   for (const [way, list] of Object.entries(ways)) for (const mark of MARKS) for (const [name, open] of Object.entries(POOLS)) {
-    const size = new Set(list.flatMap((p) => packCards(p).filter((c) => name === "229" || !NEW.has(c)))).size;
+    const size = new Set(list.flatMap((p) => packCards(p).filter((c) => name === "248" || !NEW.has(c)))).size;
     if (size < mark) { rows.push([way, mark, name, `never (${size} cards)`, "–", "–", "–"]); continue; }
     const need = Array.from({ length: RUNS }, (_, run) => {
       const random = rng(SEED * 1_000_003 + run), own = new Set<CharacterId>();
@@ -187,7 +187,7 @@ function newcomer(): string[] {
 }
 
 test("pools", () => {
-  // The smaller pool is drawn by a copy of the game's rules: over all 229 cards that copy must draw what the game draws.
+  // The smaller pool is drawn by a copy of the game's rules: over all 248 cards that copy must draw what the game draws.
   const now = cardsBy(true);
   for (let i = 0; i < 2000; i++) {
     const p = PACKS[i % PACKS.length];
@@ -195,7 +195,7 @@ test("pools", () => {
   }
   const parts = { odds, packs, marks, player, newcomer };
   const size = (with_: boolean) => TIERS.concat("GR").map((r) => `${r} ${COLLECTIBLE.filter((c) => CARD_RARITY[c] === r && (with_ || !NEW.has(c))).length}`).join(", ");
-  const text = [`Runs: ${RUNS}, seed ${SEED}. 220 cards: ${size(false)}. 229 cards: ${size(true)}.`, ...Object.entries(parts).filter(([k]) => !PART || PART === k).flatMap(([, f]) => f())].join("\n\n");
+  const text = [`Runs: ${RUNS}, seed ${SEED}. 229 cards: ${size(false)}. 248 cards: ${size(true)}.`, ...Object.entries(parts).filter(([k]) => !PART || PART === k).flatMap(([, f]) => f())].join("\n\n");
   if (process.env.OUT) writeFileSync(process.env.OUT, text);
   process.stdout.write(`${text}\n`);
 });

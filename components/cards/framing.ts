@@ -64,6 +64,13 @@ function place({ cx, head, feet, size = 1, gaze = "right", focus }: Figure) {
 /** How far the picture is moved down (fraction of the face) to bring the face to its place; its own sky is mirrored into the gap. */
 export const dropOf = (figure: Figure) => place(figure).drop;
 
+/** How much that mirrored sky is stretched, so that it is only the sky above the head and never the head itself. */
+export function skyStretchOf(figure: Figure) {
+  const { drop } = place(figure);
+  const sky = figureOnFace(figure).top - drop;
+  return drop > 0 ? Math.max(1, drop / (sky * 0.92)) : 1;
+}
+
 /** Where a picture smaller than the face ends (fraction of the face, before dropOf); undefined when it covers the face. */
 export const groundOf = (figure: Figure) => { const { scale } = place(figure); return scale < 1 ? scale : undefined; };
 

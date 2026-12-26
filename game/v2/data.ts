@@ -761,6 +761,25 @@ const BASE_CHARACTER_ELEMENT: Record<BaseCharacterId, Element> = {
   gideonWarrior: "fire",
   hebrewMidwife: "water",
   jerichoSpy: "wood",
+  jabal: "wood",
+  jubal: "light",
+  abrahamServant: "wood",
+  cupbearer: "water",
+  shamgar: "wood",
+  purah: "fire",
+  reaper: "earth",
+  armourBearer: "fire",
+  fourLepers: "water",
+  baruch: "metal",
+  ebedMelech: "water",
+  danielSteward: "wood",
+  wallBuilder: "metal",
+  canaServant: "water",
+  hemWoman: "light",
+  pilateWife: "light",
+  tombGuard: "metal",
+  eutychus: "light",
+  paulNephew: "wood",
   hosea: "wood",
   joel: "water",
   amos: "earth",
@@ -1037,7 +1056,7 @@ export const basicDamage = (id: CharacterId): number => RULES_V2.table.basicDama
 export const energyCap = (id: CharacterId): number => RULES_V2.table.cap[CARD_RARITY[id]];
 
 /** Every playable character, in display order. */
-export const PARTY_ORDER: CharacterId[] = ["david", "samuel", "jonathan", "adam", "eve", "cain", "abel", "seth", "noah", "abraham", "isaac", "jacob", "joseph", "moses", "aaron", "miriam", "mosesSinai", "joshua", "rahab", "deborah", "gideon", "samson", "ruth", "naomi", "boaz", "hannah", "saul", "abigail", "solomon", "elijah", "elisha", "jonah", "hosea", "joel", "amos", "obadiah", "micah", "nahum", "habakkuk", "zephaniah", "haggai", "zechariahProphet", "malachi", "isaiah", "esther", "daniel", "nehemiah", "zechariah", "mary", "josephNaz", "johnBaptist", "jesus", "jesusUR", "peter", "andrew", "johnApostle", "matthew", "jamesZeb", "thomas", "maryMagdalene", "martha", "zacchaeus", "maryBethany", "lazarus", "stephen", "philip", "paul", "barnabas", "silas", "timothy", "lydia", "priscilla", "eli", "aquila", "dorcas", "cornelius", "apollos", "phoebe", "luke", "johnMark", "titus", "philemon", "onesimus", "nicodemus", "samaritan", "simeon", "anna", "loavesBoy", "judas", "philipApostle", "nathanael", "jamesAlph", "thaddaeus", "simonZealot", "matthias", "elizabeth", "mordecai", "sarah", "rebekah", "rachel", "barak", "jael", "josephArimathea", "ananias", "threeFriends", "job", "enoch", "melchizedek", "caleb", "jeremiah", "ezekiel", "ezra", "nathan", "hezekiah", "josiah", "magi", "shepherds", "bartimaeus", "centurion", "jairus", "simonCyrene", "thief", "jamesJust", "jesusCross", "widow", "fisherman", "fourFriends", "goodSamaritan", "zarephath", "shunammite", "naaman", "maid", "bathsheba", "mephibosheth", "sheba", "leah", "esau", "hagar", "lot", "jochebed", "pharaohDaughter", "jethro", "zipporah", "loisEunice", "balaam", "mockingThief", "pharaoh", "charioteer", "jezebel", "baalProphet", "haman", "delilah", "nebuchadnezzar", "ahab", "absalom", "sapphira", "pilate", "caiaphas", "herod", "barabbas", "herodias", "romanSoldier", "romanSpearman", "romanArcher", "romanCavalry", "romanCenturion", "sennacherib", "belshazzar", "korah", "achan", "sisera", "herodGreat", "legionFreed", "prodigal", "ethiopian", "johnPatmos", "ehud", "jephthah", "joab", "uriah", "cyrus", "zerubbabel", "vashti", "michal", "gehazi", "jehu", "canaanite", "richRuler", "cleopas", "malchus", "jailer", "rhoda", "noahFamily", "terah", "hiramKing", "hiramSmith", "artaxerxes", "sanballat", "jesusInfant", "jesusChild", "templeTeachers", "chiefPriests", "augustus", "galileeWomen", "simonMagus", "herodAgrippa", "jeroboam", "rehoboam", "zedekiah", "darius", "ahasuerus", "ninevehKing", "shipmaster", "goliathP", "serpentP", "bearerP", "archerP", "father", "holySpirit", "gabriel", "michael", "satanDisguised", "satan", "israelShepherd", "israelCraftsman", "israelWarrior", "mannaGatherer", "levite", "hornPriest", "gideonWarrior", "hebrewMidwife", "jerichoSpy"];
+export const PARTY_ORDER: CharacterId[] = ["david", "samuel", "jonathan", "adam", "eve", "cain", "abel", "seth", "noah", "abraham", "isaac", "jacob", "joseph", "moses", "aaron", "miriam", "mosesSinai", "joshua", "rahab", "deborah", "gideon", "samson", "ruth", "naomi", "boaz", "hannah", "saul", "abigail", "solomon", "elijah", "elisha", "jonah", "hosea", "joel", "amos", "obadiah", "micah", "nahum", "habakkuk", "zephaniah", "haggai", "zechariahProphet", "malachi", "isaiah", "esther", "daniel", "nehemiah", "zechariah", "mary", "josephNaz", "johnBaptist", "jesus", "jesusUR", "peter", "andrew", "johnApostle", "matthew", "jamesZeb", "thomas", "maryMagdalene", "martha", "zacchaeus", "maryBethany", "lazarus", "stephen", "philip", "paul", "barnabas", "silas", "timothy", "lydia", "priscilla", "eli", "aquila", "dorcas", "cornelius", "apollos", "phoebe", "luke", "johnMark", "titus", "philemon", "onesimus", "nicodemus", "samaritan", "simeon", "anna", "loavesBoy", "judas", "philipApostle", "nathanael", "jamesAlph", "thaddaeus", "simonZealot", "matthias", "elizabeth", "mordecai", "sarah", "rebekah", "rachel", "barak", "jael", "josephArimathea", "ananias", "threeFriends", "job", "enoch", "melchizedek", "caleb", "jeremiah", "ezekiel", "ezra", "nathan", "hezekiah", "josiah", "magi", "shepherds", "bartimaeus", "centurion", "jairus", "simonCyrene", "thief", "jamesJust", "jesusCross", "widow", "fisherman", "fourFriends", "goodSamaritan", "zarephath", "shunammite", "naaman", "maid", "bathsheba", "mephibosheth", "sheba", "leah", "esau", "hagar", "lot", "jochebed", "pharaohDaughter", "jethro", "zipporah", "loisEunice", "balaam", "mockingThief", "pharaoh", "charioteer", "jezebel", "baalProphet", "haman", "delilah", "nebuchadnezzar", "ahab", "absalom", "sapphira", "pilate", "caiaphas", "herod", "barabbas", "herodias", "romanSoldier", "romanSpearman", "romanArcher", "romanCavalry", "romanCenturion", "sennacherib", "belshazzar", "korah", "achan", "sisera", "herodGreat", "legionFreed", "prodigal", "ethiopian", "johnPatmos", "ehud", "jephthah", "joab", "uriah", "cyrus", "zerubbabel", "vashti", "michal", "gehazi", "jehu", "canaanite", "richRuler", "cleopas", "malchus", "jailer", "rhoda", "noahFamily", "terah", "hiramKing", "hiramSmith", "artaxerxes", "sanballat", "jesusInfant", "jesusChild", "templeTeachers", "chiefPriests", "augustus", "galileeWomen", "simonMagus", "herodAgrippa", "jeroboam", "rehoboam", "zedekiah", "darius", "ahasuerus", "ninevehKing", "shipmaster", "goliathP", "serpentP", "bearerP", "archerP", "father", "holySpirit", "gabriel", "michael", "satanDisguised", "satan", "israelShepherd", "israelCraftsman", "israelWarrior", "mannaGatherer", "levite", "hornPriest", "gideonWarrior", "hebrewMidwife", "jerichoSpy", "jabal", "jubal", "abrahamServant", "cupbearer", "shamgar", "purah", "reaper", "armourBearer", "fourLepers", "baruch", "ebedMelech", "danielSteward", "wallBuilder", "canaServant", "hemWoman", "pilateWife", "tombGuard", "eutychus", "paulNephew"];
 /** Who fights when no line-up is chosen (the v2 battle). */
 export const DEFAULT_LINEUP: CharacterId[] = ["david", "samuel", "jonathan"];
 
@@ -1096,6 +1115,25 @@ const BASE_MAX_HP: Record<BaseCharacterId, number> = {
   gideonWarrior: 130,
   hebrewMidwife: 100,
   jerichoSpy: 100,
+  jabal: 80,
+  jubal: 70,
+  abrahamServant: 110,
+  cupbearer: 80,
+  shamgar: 130,
+  purah: 80,
+  reaper: 80,
+  armourBearer: 90,
+  fourLepers: 70,
+  baruch: 100,
+  ebedMelech: 110,
+  danielSteward: 80,
+  wallBuilder: 100,
+  canaServant: 80,
+  hemWoman: 100,
+  pilateWife: 100,
+  tombGuard: 100,
+  eutychus: 70,
+  paulNephew: 70,
   hosea: 150,
   joel: 140,
   amos: 160,
@@ -1123,6 +1161,16 @@ export const STARTER_EFFECTS: Partial<Record<SkillId, {
   cleanse?: boolean;
   cleanseAll?: boolean;
   draw?: number;
+  /** What the caster gets, or pays, besides. */
+  selfHeal?: number;
+  selfShield?: number;
+  selfLoss?: number;
+  /** More with one of these standing in the line-up. */
+  with?: { who: BaseCharacterId[]; heal?: number; shield?: number; faith?: number; attack?: number; draw?: number };
+  /** More for an ally at half HP or less. */
+  weak?: { heal?: number; shield?: number };
+  /** More Shield for an ally who has none. */
+  bare?: number;
 }>> = {
   rodAndStaff: { to: "ally", heal: 20, shield: 10 },
   seekLostSheep: { to: "ally", cleanse: true, draw: 1 },
@@ -1137,6 +1185,56 @@ export const STARTER_EFFECTS: Partial<Record<SkillId, {
   savedAlive: { to: "ally", heal: 30 },
   dealtWell: { to: "otherAlly", heal: 10, faith: 1 },
   hideInMountain: { to: "self", draw: 1 },
+  pitchTents: { to: "otherAlly", shield: 20, selfShield: 10 },
+  keepCattle: { to: "ally", heal: 10, draw: 1 },
+  playHarp: { to: "ally", heal: 20, cleanse: true },
+  playPipe: { to: "self", cleanseAll: true, draw: 1 },
+  mastersGoods: { to: "otherAlly", heal: 10, shield: 20 },
+  prayAtWell: { to: "self", shield: 10, draw: 1, with: { who: ["abraham", "isaac", "rebekah"], draw: 1 } },
+  giveCup: { to: "otherAlly", heal: 30 },
+  rememberJoseph: { to: "self", draw: 1, with: { who: ["joseph"], draw: 1 } },
+  savedIsrael: { to: "self", shield: 20, cleanseAll: true },
+  strengthenHands: { to: "otherAlly", attack: 1, cleanse: true, with: { who: ["gideon"], attack: 1 } },
+  hearDream: { to: "self", shield: 10, draw: 1 },
+  leaveHandfuls: { to: "ally", heal: 20, with: { who: ["ruth", "naomi", "boaz"], heal: 20 } },
+  blessThee: { to: "otherAlly", shield: 10, faith: 1 },
+  oneHeart: { to: "otherAlly", shield: 10, attack: 1 },
+  ateAndDrank: { to: "self", heal: 20, draw: 1 },
+  dayOfTidings: { to: "otherAlly", faith: 1, cleanseAll: true },
+  writeRoll: { to: "otherAlly", faith: 2 },
+  drawnUp: { to: "ally", heal: 20, cleanse: true, weak: { heal: 20 } },
+  pleadWithKing: { to: "ally", shield: 20, draw: 1 },
+  pulseAndWater: { to: "ally", heal: 20, with: { who: ["daniel", "threeFriends"], heal: 20 } },
+  proveTenDays: { to: "otherAlly", faith: 1, with: { who: ["daniel", "threeFriends"], faith: 1 } },
+  workOnWall: { to: "ally", shield: 20, with: { who: ["nehemiah"], shield: 20 } },
+  drawOut: { to: "ally", heal: 20, with: { who: ["jesus", "jesusUR", "mary"], heal: 20 } },
+  fillToBrim: { to: "otherAlly", faith: 1, with: { who: ["jesus", "jesusUR", "mary"], attack: 1 } },
+  touchGarment: { to: "self", heal: 40, with: { who: ["jesus", "jesusUR"], heal: 20 } },
+  thyFaith: { to: "otherAlly", heal: 10, faith: 1, selfHeal: 10 },
+  nothingToDo: { to: "ally", shield: 20, weak: { shield: 20 } },
+  sufferedInDream: { to: "self", draw: 2, selfLoss: 10 },
+  sealStone: { to: "ally", shield: 10, bare: 20 },
+  breakBread: { to: "ally", heal: 20, with: { who: ["paul"], heal: 20 } },
+  aliveAgain: { to: "self", heal: 30, cleanseAll: true },
+  heardAmbush: { to: "ally", shield: 20, cleanse: true },
+  toldPaul: { to: "otherAlly", shield: 10, draw: 1, with: { who: ["paul"], shield: 20 } },
+};
+
+/** The same for their strikes: whom they hit, and when they hit harder. */
+export const STARTER_STRIKES: Partial<Record<SkillId, {
+  to: "enemy" | "all";
+  selfShield?: number;
+  with?: { who: BaseCharacterId[]; damage: number };
+  /** More while three or more enemies stand. */
+  crowd?: number;
+  /** More while the one who strikes is at full HP. */
+  unhurt?: number;
+}>> = {
+  oxGoad: { to: "all", crowd: 10 },
+  followHim: { to: "enemy", with: { who: ["jonathan"], damage: 20 } },
+  readRoll: { to: "all", with: { who: ["jeremiah"], damage: 10 } },
+  weaponInHand: { to: "enemy", selfShield: 10 },
+  watchSet: { to: "enemy", unhurt: 10 },
 };
 
 /** Support effects for the eleven added book prophets. Damage still uses the normal attack pipeline. */
@@ -1190,6 +1288,44 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   dealtWell: { id: "dealtWell", owner: "hebrewMidwife", kind: "guard", cost: 1 },
   passGuards: { id: "passGuards", owner: "jerichoSpy", kind: "attack", cost: 1, damage: 30 },
   hideInMountain: { id: "hideInMountain", owner: "jerichoSpy", kind: "guard", cost: 1 },
+  pitchTents: { id: "pitchTents", owner: "jabal", kind: "guard", cost: 1 },
+  keepCattle: { id: "keepCattle", owner: "jabal", kind: "guard", cost: 1 },
+  playHarp: { id: "playHarp", owner: "jubal", kind: "guard", cost: 1 },
+  playPipe: { id: "playPipe", owner: "jubal", kind: "guard", cost: 1 },
+  mastersGoods: { id: "mastersGoods", owner: "abrahamServant", kind: "guard", cost: 1 },
+  prayAtWell: { id: "prayAtWell", owner: "abrahamServant", kind: "guard", cost: 1 },
+  giveCup: { id: "giveCup", owner: "cupbearer", kind: "guard", cost: 1 },
+  rememberJoseph: { id: "rememberJoseph", owner: "cupbearer", kind: "guard", cost: 1 },
+  oxGoad: { id: "oxGoad", owner: "shamgar", kind: "attack", cost: 1, damage: 10 },
+  savedIsrael: { id: "savedIsrael", owner: "shamgar", kind: "guard", cost: 1 },
+  strengthenHands: { id: "strengthenHands", owner: "purah", kind: "guard", cost: 1 },
+  hearDream: { id: "hearDream", owner: "purah", kind: "guard", cost: 1 },
+  leaveHandfuls: { id: "leaveHandfuls", owner: "reaper", kind: "guard", cost: 1 },
+  blessThee: { id: "blessThee", owner: "reaper", kind: "guard", cost: 1 },
+  followHim: { id: "followHim", owner: "armourBearer", kind: "attack", cost: 1, damage: 20 },
+  oneHeart: { id: "oneHeart", owner: "armourBearer", kind: "guard", cost: 1 },
+  ateAndDrank: { id: "ateAndDrank", owner: "fourLepers", kind: "guard", cost: 1 },
+  dayOfTidings: { id: "dayOfTidings", owner: "fourLepers", kind: "guard", cost: 1 },
+  writeRoll: { id: "writeRoll", owner: "baruch", kind: "guard", cost: 1 },
+  readRoll: { id: "readRoll", owner: "baruch", kind: "faith", cost: 1, damage: 10 },
+  drawnUp: { id: "drawnUp", owner: "ebedMelech", kind: "guard", cost: 1 },
+  pleadWithKing: { id: "pleadWithKing", owner: "ebedMelech", kind: "guard", cost: 1 },
+  pulseAndWater: { id: "pulseAndWater", owner: "danielSteward", kind: "guard", cost: 1 },
+  proveTenDays: { id: "proveTenDays", owner: "danielSteward", kind: "guard", cost: 1 },
+  weaponInHand: { id: "weaponInHand", owner: "wallBuilder", kind: "attack", cost: 1, damage: 20 },
+  workOnWall: { id: "workOnWall", owner: "wallBuilder", kind: "guard", cost: 1 },
+  drawOut: { id: "drawOut", owner: "canaServant", kind: "guard", cost: 1 },
+  fillToBrim: { id: "fillToBrim", owner: "canaServant", kind: "guard", cost: 1 },
+  touchGarment: { id: "touchGarment", owner: "hemWoman", kind: "guard", cost: 1 },
+  thyFaith: { id: "thyFaith", owner: "hemWoman", kind: "guard", cost: 1 },
+  nothingToDo: { id: "nothingToDo", owner: "pilateWife", kind: "guard", cost: 1 },
+  sufferedInDream: { id: "sufferedInDream", owner: "pilateWife", kind: "guard", cost: 1 },
+  watchSet: { id: "watchSet", owner: "tombGuard", kind: "attack", cost: 1, damage: 20 },
+  sealStone: { id: "sealStone", owner: "tombGuard", kind: "guard", cost: 1 },
+  breakBread: { id: "breakBread", owner: "eutychus", kind: "guard", cost: 1 },
+  aliveAgain: { id: "aliveAgain", owner: "eutychus", kind: "guard", cost: 1 },
+  heardAmbush: { id: "heardAmbush", owner: "paulNephew", kind: "guard", cost: 1 },
+  toldPaul: { id: "toldPaul", owner: "paulNephew", kind: "guard", cost: 1 },
   returnLord: { id: "returnLord", owner: "hosea", kind: "guard", cost: 1 },
   loveFreely: { id: "loveFreely", owner: "hosea", kind: "guard", cost: 2 },
   rendHeart: { id: "rendHeart", owner: "joel", kind: "guard", cost: 1 },
@@ -1675,6 +1811,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
 const TABLE_BLUE = new Set<SkillId>([
   // Each starter card keeps a blue skill too.
   "seekLostSheep", "repairBreaches", "setInArray", "gatherByEating", "tabernacleService", "ramsHorns", "dealtWell", "hideInMountain",
+  "keepCattle", "playPipe", "prayAtWell", "rememberJoseph", "savedIsrael", "hearDream", "blessThee", "oneHeart", "dayOfTidings", "pleadWithKing", "proveTenDays", "workOnWall", "fillToBrim", "thyFaith", "sufferedInDream", "sealStone", "aliveAgain", "toldPaul",
   // Each added prophet keeps a blue skill in the tabletop rules.
   "loveFreely", "mountZion", "loveMercy", "strongholdTrouble", "rejoiceLord", "rejoiceSinging", "buildHouse", "healingWings",
   "aQuestion", "abideHouse", "allHerLiving", "almondRod", "almsdeeds", "arise", "armourOfGod", "arrowVolley", "baptism",
@@ -1711,6 +1848,25 @@ const BASE_CHARACTER_SKILLS: Record<BaseCharacterId, SkillId[]> = {
   gideonWarrior: ["breakPitchers", "trumpetShout"],
   hebrewMidwife: ["savedAlive", "dealtWell"],
   jerichoSpy: ["passGuards", "hideInMountain"],
+  jabal: ["pitchTents", "keepCattle"],
+  jubal: ["playHarp", "playPipe"],
+  abrahamServant: ["mastersGoods", "prayAtWell"],
+  cupbearer: ["giveCup", "rememberJoseph"],
+  shamgar: ["oxGoad", "savedIsrael"],
+  purah: ["strengthenHands", "hearDream"],
+  reaper: ["leaveHandfuls", "blessThee"],
+  armourBearer: ["followHim", "oneHeart"],
+  fourLepers: ["ateAndDrank", "dayOfTidings"],
+  baruch: ["writeRoll", "readRoll"],
+  ebedMelech: ["drawnUp", "pleadWithKing"],
+  danielSteward: ["pulseAndWater", "proveTenDays"],
+  wallBuilder: ["weaponInHand", "workOnWall"],
+  canaServant: ["drawOut", "fillToBrim"],
+  hemWoman: ["touchGarment", "thyFaith"],
+  pilateWife: ["nothingToDo", "sufferedInDream"],
+  tombGuard: ["watchSet", "sealStone"],
+  eutychus: ["breakBread", "aliveAgain"],
+  paulNephew: ["heardAmbush", "toldPaul"],
   hosea: ["returnLord", "loveFreely"],
   joel: ["rendHeart", "pourSpirit"],
   amos: ["seekGood", "justiceWaters"],
