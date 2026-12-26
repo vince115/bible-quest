@@ -29,7 +29,7 @@ test("a pack is paid for, its five cards are kept, and they can be fielded", asy
   await expect(page.getByRole("button", { name: "選這一包" })).toBeDisabled();
 
   await page.goto("/collection");
-  await expect(page.getByText(new RegExp(`已收集 ${Object.keys(save.collection).length} / 229 種・共 5 張`))).toBeVisible();
+  await expect(page.getByText(new RegExp(`已收集 ${Object.keys(save.collection).length} / 248 種・共 5 張`))).toBeVisible();
 });
 
 test("cards past the sixth copy turn into blessing points", async ({ page }) => {
@@ -73,7 +73,7 @@ test("throwing a card away takes one copy, for good", async ({ page }) => {
   await page.getByRole("button", { name: "確定丟棄" }).click();
   await expect.poll(async () => (await readSave(page))!.collection).toEqual({ adam: 1 });
   await page.reload();
-  await expect(page.getByText("已收集 1 / 229 種・共 1 張")).toBeVisible();
+  await expect(page.getByText("已收集 1 / 248 種・共 1 張")).toBeVisible();
 });
 
 test("a second tab does not undo what the first one saved", async ({ page, context }) => {
@@ -99,7 +99,7 @@ test("the starter cards are collected, read in both languages and fielded", asyn
   const starters = ["israelShepherd", "israelCraftsman", "israelWarrior", "mannaGatherer", "levite", "hornPriest", "gideonWarrior", "hebrewMidwife", "jerichoSpy"];
   await withSave(page, { cleared: { eden: 1 }, collection: Object.fromEntries(starters.map((id) => [id, 1])), history: [], points: 0 });
   await page.goto("/collection");
-  await expect(page.getByText(/已收集 9 \/ 229 種・共 9 張/)).toBeVisible();
+  await expect(page.getByText(/已收集 9 \/ 248 種・共 9 張/)).toBeVisible();
   await press(page.getByRole("switch", { name: "只看已擁有" })); // cards far off the screen are not drawn
   for (const id of starters) {
     const picture = page.locator(`img[alt="${translate("zh", `char.${id}.name`)}"]`).first();

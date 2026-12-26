@@ -59,6 +59,13 @@ function place({ cx, head, feet, size = 1, gaze = "right", focus }: Figure) {
 /** How far the picture is moved down (fraction of the face) to bring the face to its place; its own sky is mirrored into the gap. */
 export const dropOf = (figure: Figure) => place(figure).drop;
 
+/** How much that mirrored sky is stretched, so that it is only the sky above the head and never the head itself. */
+export function skyStretchOf(figure: Figure) {
+  const { drop } = place(figure);
+  const sky = figureOnFace(figure).top - drop;
+  return drop > 0 ? Math.max(1, drop / (sky * 0.92)) : 1;
+}
+
 /** CSS for an <img> filling the card face (object-fit: cover) so the figure lands on its target (before dropOf). */
 export function frameFigure(figure: Figure) {
   const { scale, x, oy } = place(figure);
