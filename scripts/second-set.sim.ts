@@ -20,6 +20,8 @@ const FRIENDS: [CharacterId, ...CharacterId[]][] = [
   ["armourBearer", "jonathan", "david"], ["baruch", "jeremiah"], ["baruch", "jeremiah", "ebedMelech"], ["danielSteward", "daniel", "threeFriends"], ["wallBuilder", "nehemiah"],
   ["canaServant", "jesusUR", "mary"], ["hemWoman", "jesusUR"], ["eutychus", "paul", "paulNephew"], ["shamgar", "david", "deborah"], ["pilateWife", "jesus"],
 ];
+/** The stages that end in a battle. */
+const STAGES = CAMPAIGN.flatMap((st) => (st.battle ? [{ ...st, battle: st.battle }] : []));
 const person = (id: CharacterId) => personOf(id as BaseCharacterId);
 const say = (row: string) => { if (process.env.OUT) appendFileSync(process.env.OUT, `${row}\n`); process.stdout.write(`${row}\n`); };
 const older = (rarity: string) => COLLECTIBLE.filter((id) => CARD_RARITY[id] === rarity && !SECOND.includes(id));
@@ -28,7 +30,7 @@ test("second set", () => {
   if (process.env.PART === "friends") {
     FRIENDS.filter((_, i) => i % SHARES === SHARE - 1).forEach(([card, ...friends]) => {
       const others = older(CARD_RARITY[card]).filter((id) => !friends.some((f) => person(f) === person(id)));
-      const play = (party: (random: () => number) => CharacterId[]) => CAMPAIGN.map((st) => simulate(party, [st.battle], RUNS, SEED));
+      const play = (party: (random: () => number) => CharacterId[]) => STAGES.map((st) => simulate(party, [st.battle], RUNS, SEED));
       const [a, b] = [play(() => [...friends, card]), play((random) => [...friends, others[Math.floor(random() * others.length)]])];
       const wins = (r: typeof a) => pct(mean(r.map((x) => x.won / RUNS)));
       say(`| ${[...friends, card].join(" + ")} | ${wins(a)} | ${wins(b)} | ${one(mean(a.flatMap((x) => x.turns)))} / ${one(mean(b.flatMap((x) => x.turns)))} |`);
@@ -37,7 +39,7 @@ test("second set", () => {
   }
   const all = [...SECOND, ...older("N"), ...older("R")];
   all.filter((_, i) => i % SHARES === SHARE - 1).forEach((id) => {
-    const each = CAMPAIGN.map((st) => {
+    const each = STAGES.map((st) => {
       const seats = st.recommended.filter((x) => person(x) !== person(id));
       return simulate(() => [...seats.slice(0, st.recommended.length - 1), id], [st.battle], RUNS, SEED);
     });

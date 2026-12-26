@@ -36,13 +36,18 @@ const pct = (v: number) => `${Math.round(v * 1000) / 10}%`;
 /** Height of the eyes with a focus: near the upper third of the picture between the card's name and its text. */
 const FOCUS_AT = 0.25;
 
+/** A picture made smaller is first cut wider than the face, so that it still reaches both sides (in face-widths). */
+const widthAt = (scale: number) => Math.max(1, 1 / scale);
+
 /** The zoom, the crop and how far the picture is moved down, which frameFigure and figureOnFace share. */
 function place({ cx, head, feet, size = 1, gaze = "right", focus }: Figure) {
-  // Zoom so the figure reaches the target height (never below 1, so the picture always covers the face).
-  const scale = Math.max(1, (FIGURE_HEIGHT * size) / (feet - head));
+  // Zoom so the figure reaches the target height. Never below 1, so the picture always covers the face; but someone who
+  // crouches is short from head to feet and drawn large, and with a focus may be made smaller, down to the face's width.
+  const scale = Math.max(focus ? 0.72 : 1, (FIGURE_HEIGHT * size) / (feet - head));
   if (focus) {
     const third = focus.at ?? (gaze === "center" ? 0.5 : gaze === "right" ? 1 / 3 : 2 / 3);
-    const x = clamp((IMAGE_WIDTH * focus.x - (0.5 + (third - 0.5) / scale)) / (IMAGE_WIDTH - 1), 0, 1);
+    const wide = widthAt(scale);
+    const x = clamp((IMAGE_WIDTH * focus.x - (0.5 + (third - 0.5) / scale) + (1 - wide) / 2) / (IMAGE_WIDTH - wide), 0, 1);
     const down = FOCUS_AT - focus.y * scale;
     return { scale, x, oy: scale > 1 ? clamp(down / (1 - scale), 0, 1) : 0, drop: Math.max(0, down) };
   }
@@ -66,10 +71,15 @@ export function skyStretchOf(figure: Figure) {
   return drop > 0 ? Math.max(1, drop / (sky * 0.92)) : 1;
 }
 
+/** Where a picture smaller than the face ends (fraction of the face, before dropOf); undefined when it covers the face. */
+export const groundOf = (figure: Figure) => { const { scale } = place(figure); return scale < 1 ? scale : undefined; };
+
 /** CSS for an <img> filling the card face (object-fit: cover) so the figure lands on its target (before dropOf). */
 export function frameFigure(figure: Figure) {
   const { scale, x, oy } = place(figure);
+  const wide = widthAt(scale);
   return {
+    ...(wide > 1 && { width: pct(wide), maxWidth: "none", left: pct((1 - wide) / 2) }),
     objectPosition: `${pct(x)} 50%`,
     transform: `scale(${Math.round(scale * 1000) / 1000})`,
     transformOrigin: `50% ${pct(oy)}`,
@@ -80,8 +90,9 @@ export function frameFigure(figure: Figure) {
 export function figureOnFace(figure: Figure): { x: number; top: number; bottom: number } {
   const { cx, head, feet } = figure;
   const { scale, x, oy, drop } = place(figure);
-  // object-fit: cover puts the square picture's left edge x·(width−1) face-widths off the face; then the zoom.
-  const faceX = IMAGE_WIDTH * cx - x * (IMAGE_WIDTH - 1);
+  // object-fit: cover puts the square picture's left edge x·(width−1) face-widths (or a little more, see widthAt) off the face; then the zoom.
+  const wide = widthAt(scale);
+  const faceX = (1 - wide) / 2 + IMAGE_WIDTH * cx - x * (IMAGE_WIDTH - wide);
   const zoom = (v: number, origin: number) => origin + (v - origin) * scale;
   return { x: zoom(faceX, 0.5), top: zoom(head, oy) + drop, bottom: zoom(feet, oy) + drop };
 }

@@ -9,7 +9,7 @@ import type { BaseCharacterId, CharacterId, Element } from "@/game/v2/types";
 import { baseCharacter } from "@/game/v2/copies";
 import { useT } from "@/game/locale";
 import { CardFrame, type Ornament } from "./CardFrame";
-import { dropOf, figureOnFace, frameFigure, skyStretchOf, type Figure } from "./framing";
+import { dropOf, figureOnFace, frameFigure, groundOf, skyStretchOf, type Figure } from "./framing";
 import { Foil } from "./HoloCard";
 import { CARD_RARITY, RARITY, type Rarity } from "./rarity";
 import { ElementIcon } from "./ElementIcon";
@@ -33,7 +33,7 @@ const ART: Partial<Record<BaseCharacterId, { src: string; figure: Figure }>> = {
   israelShepherd: { src: "/cards/israelShepherd-square.jpg", figure: { cx: 0.505, head: 0.163, feet: 0.947, focus: { x: 0.5, y: 0.215 } } },
   israelCraftsman: { src: "/cards/israelCraftsman-square.jpg", figure: { cx: 0.465, head: 0.093, feet: 0.957, focus: { x: 0.49, y: 0.145 } } },
   israelWarrior: { src: "/cards/israelWarrior-square.jpg", figure: { cx: 0.49, head: 0.135, feet: 0.957, size: 0.9, focus: { x: 0.51, y: 0.18, at: 0.42 } } },
-  mannaGatherer: { src: "/cards/mannaGatherer-square.jpg", figure: { cx: 0.5, head: 0.179, feet: 0.83, size: 0.75, focus: { x: 0.46, y: 0.3 } } },
+  mannaGatherer: { src: "/cards/mannaGatherer-square.jpg", figure: { cx: 0.5, head: 0.179, feet: 0.83, size: 0.55, focus: { x: 0.46, y: 0.3, at: 0.38 } } },
   levite: { src: "/cards/levite-square.jpg", figure: { cx: 0.48, head: 0.107, feet: 0.952, focus: { x: 0.495, y: 0.155 } } },
   hornPriest: { src: "/cards/hornPriest-square.jpg", figure: { cx: 0.43, head: 0.16, feet: 0.933, size: 0.88, focus: { x: 0.42, y: 0.205 } } },
   gideonWarrior: { src: "/cards/gideonWarrior-square.jpg", figure: { cx: 0.485, head: 0.137, feet: 0.938, focus: { x: 0.485, y: 0.19 } } },
@@ -465,12 +465,19 @@ const shift = (k: number) => `translate(calc((50% - var(--px, 50%)) * ${k}), cal
 /** A picture moved down on the face (see dropOf), with its own sky mirrored above it. */
 function DroppedArt({ src, alt, figure }: { src: string; alt: string; figure: Figure }) {
   const stretch = skyStretchOf(figure);
+  const ground = groundOf(figure);
   return (
     <div className="absolute inset-0" style={{ transform: `translateY(${dropOf(figure) * 100}%)` }}>
       {/* A hair lower than the picture's edge, so no line shows between the two. */}
       <div aria-hidden className="absolute inset-x-0 bottom-[99.8%] h-full" style={{ transform: `scaleY(${-stretch})`, transformOrigin: `50% ${100 / (1 + stretch)}%` }}>
         <CardPicture src={src} alt="" style={frameFigure(figure)} />
       </div>
+      {/* Under a picture made smaller, its own ground goes on behind the card's text. */}
+      {ground && (
+        <div aria-hidden className="absolute inset-0" style={{ transform: "scaleY(-1)", transformOrigin: `50% ${ground * 100 - 0.1}%` }}>
+          <CardPicture src={src} alt="" style={frameFigure(figure)} />
+        </div>
+      )}
       <CardPicture src={src} alt={alt} style={frameFigure(figure)} />
     </div>
   );
