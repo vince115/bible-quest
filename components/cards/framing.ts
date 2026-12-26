@@ -15,8 +15,11 @@ export interface Figure {
   size?: number;
   /** Where the figure looks: it is placed off the middle, leaving room there. "center" (facing the viewer) keeps it in the middle. */
   gaze?: "left" | "right" | "center";
-  /** Moves the picture down by this share of the face, for a head too close to the picture's top edge to reach the target. The sky above it is mirrored into the gap. */
-  drop?: number;
+  /**
+   * Rule of thirds: the face in the picture. It is set near the upper crossing of the thirds, on the side away from the
+   * gaze, instead of on the shared target. at: another place across the card, when a third would push what the figure holds off it.
+   */
+  focus?: { x: number; y: number; at?: number };
 }
 
 /** The card face is taller than wide; a square picture filling its height is this many face-widths wide. */
@@ -30,10 +33,19 @@ const LEAD = 0.08;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const pct = (v: number) => `${Math.round(v * 1000) / 10}%`;
 
-/** CSS for an <img> filling the card face (object-fit: cover) so the figure lands on the shared target. */
-export function frameFigure({ cx, head, feet, size = 1, gaze = "right" }: Figure) {
+/** Height of the eyes with a focus: near the upper third of the picture between the card's name and its text. */
+const FOCUS_AT = 0.25;
+
+/** The zoom, the crop and how far the picture is moved down, which frameFigure and figureOnFace share. */
+function place({ cx, head, feet, size = 1, gaze = "right", focus }: Figure) {
   // Zoom so the figure reaches the target height (never below 1, so the picture always covers the face).
   const scale = Math.max(1, (FIGURE_HEIGHT * size) / (feet - head));
+  if (focus) {
+    const third = focus.at ?? (gaze === "center" ? 0.5 : gaze === "right" ? 1 / 3 : 2 / 3);
+    const x = clamp((IMAGE_WIDTH * focus.x - (0.5 + (third - 0.5) / scale)) / (IMAGE_WIDTH - 1), 0, 1);
+    const down = FOCUS_AT - focus.y * scale;
+    return { scale, x, oy: scale > 1 ? clamp(down / (1 - scale), 0, 1) : 0, drop: Math.max(0, down) };
+  }
   // A bigger figure keeps its feet where the others' are, so its head sits higher.
   const headAt = HEAD_AT - (size - 1) * FIGURE_HEIGHT * 0.3;
   // Horizontal crop that puts the figure's centre-line just off the middle, leaving space where it looks.
@@ -41,6 +53,15 @@ export function frameFigure({ cx, head, feet, size = 1, gaze = "right" }: Figure
   const x = clamp((IMAGE_WIDTH * cx - target) / (IMAGE_WIDTH - 1), 0, 1);
   // Vertical zoom origin that puts the head at the target; kept inside the face so no gap opens at the top.
   const oy = scale > 1 ? clamp((headAt - head * scale) / (1 - scale), 0, 1) : 0.5;
+  return { scale, x, oy, drop: 0 };
+}
+
+/** How far the picture is moved down (fraction of the face) to bring the face to its place; its own sky is mirrored into the gap. */
+export const dropOf = (figure: Figure) => place(figure).drop;
+
+/** CSS for an <img> filling the card face (object-fit: cover) so the figure lands on its target (before dropOf). */
+export function frameFigure(figure: Figure) {
+  const { scale, x, oy } = place(figure);
   return {
     objectPosition: `${pct(x)} 50%`,
     transform: `scale(${Math.round(scale * 1000) / 1000})`,
@@ -50,12 +71,8 @@ export function frameFigure({ cx, head, feet, size = 1, gaze = "right" }: Figure
 
 /** Where the figure ends up on the card face (fractions of the face): its centre-line, head and feet. */
 export function figureOnFace(figure: Figure): { x: number; top: number; bottom: number } {
-  const { cx, head, feet, size = 1, gaze = "right", drop = 0 } = figure;
-  const scale = Math.max(1, (FIGURE_HEIGHT * size) / (feet - head));
-  const headAt = HEAD_AT - (size - 1) * FIGURE_HEIGHT * 0.3;
-  const target = gaze === "center" ? 0.5 : gaze === "right" ? 0.5 - LEAD : 0.5 + LEAD;
-  const x = clamp((IMAGE_WIDTH * cx - target) / (IMAGE_WIDTH - 1), 0, 1);
-  const oy = scale > 1 ? clamp((headAt - head * scale) / (1 - scale), 0, 1) : 0.5;
+  const { cx, head, feet } = figure;
+  const { scale, x, oy, drop } = place(figure);
   // object-fit: cover puts the square picture's left edge x·(width−1) face-widths off the face; then the zoom.
   const faceX = IMAGE_WIDTH * cx - x * (IMAGE_WIDTH - 1);
   const zoom = (v: number, origin: number) => origin + (v - origin) * scale;

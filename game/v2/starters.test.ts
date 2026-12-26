@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { figureOnFace } from "@/components/cards/framing";
+import { dropOf, type Figure, figureOnFace, frameFigure } from "@/components/cards/framing";
 import { CARD_RARITY } from "@/components/cards/rarity";
 import { TIMELINE, TIMELINE_ERAS } from "@/components/cards/timeline";
 import { translate as t } from "../i18n";
@@ -68,17 +68,25 @@ describe("starter cards", () => {
     expect(new Set(numbers).size).toBe(numbers.length);
   });
 
-  it("has square pictures, framed like every other card", async () => {
+  it("has square pictures, with the face near a crossing of the thirds", async () => {
     const faces = readFileSync("components/cards/CharacterCardFace.tsx", "utf8");
     for (const id of ADDED) {
-      const [, src, cx, head, feet, size, drop] = faces.match(new RegExp(`${id}: \\{ src: "([^"]+)", figure: \\{ cx: ([\\d.]+), head: ([\\d.]+), feet: ([\\d.]+)(?:, size: ([\\d.]+))?(?:, drop: ([\\d.]+))? \\}`))!;
-      const { width, height } = await sharp(`public${src}`).metadata();
+      const line = faces.match(new RegExp(`${id}: \\{ src: "([^"]+)", figure: (\\{.+\\}) \\},`))!;
+      const { width, height } = await sharp(`public${line[1]}`).metadata();
       expect([width, height], id).toEqual([1024, 1024]);
-      const at = figureOnFace({ cx: +cx, head: +head, feet: +feet, size: size ? +size : undefined, drop: drop ? +drop : undefined });
-      expect(at.x, id).toBeCloseTo(0.42, 1);
-      expect(at.top, id).toBeGreaterThan(0.1);
-      expect(at.top, id).toBeLessThan(0.25);
+      const figure: Figure = JSON.parse(line[2].replace(/(\w+):/g, '"$1":'));
+      const { x, y } = figure.focus!;
+      const eyes = figureOnFace({ ...figure, cx: x, head: y, feet: y + figure.feet - figure.head }); // the same zoom, measured at the eyes
+      expect(eyes.x, id).toBeCloseTo(figure.focus!.at ?? 1 / 3, 2);
+      expect(eyes.top, id).toBeCloseTo(0.25, 2);
+      // The sky mirrored above a lowered picture shows no upside-down head.
+      expect(dropOf(figure), id).toBeLessThan(figureOnFace(figure).top - dropOf(figure));
     }
+  });
+
+  it("leaves the framing of the older cards as it was", () => {
+    expect(frameFigure({ cx: 0.5, head: 0.12, feet: 0.97 })).toEqual({ objectPosition: "68.3% 50%", transform: "scale(1.118)", transformOrigin: "50% 0%" });
+    expect(dropOf({ cx: 0.5, head: 0.02, feet: 0.97 })).toBe(0);
   });
 
   for (const mode of ["team", "personal", "table"] as PoolMode[]) {
