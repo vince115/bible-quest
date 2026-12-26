@@ -142,7 +142,7 @@ const ART: Partial<Record<BaseCharacterId, { src: string; figure: Figure }>> = {
   noahFamily: { src: "/cards/noahFamily.jpg", figure: { cx: 0.5, head: 0.145, feet: 0.915, size: 0.8, gaze: "center" } },
   terah: { src: "/cards/terah.jpg", figure: { cx: 0.42, head: 0.05, feet: 0.965 } },
   hiramKing: { src: "/cards/hiramKing.jpg", figure: { cx: 0.32, head: 0.103, feet: 0.952 } },
-  hiramSmith: { src: "/cards/hiramSmith.jpg", figure: { cx: 0.44, head: 0.06, feet: 0.957 } },
+  hiramSmith: { src: "/cards/hiramSmith.jpg", figure: { cx: 0.44, head: 0.034, feet: 0.957, focus: { x: 0.487, y: 0.125, at: 0.38 } } },
   artaxerxes: { src: "/cards/artaxerxes.jpg", figure: { cx: 0.47, head: 0.066, feet: 0.952, gaze: "center" } },
   sanballat: { src: "/cards/sanballat.jpg", figure: { cx: 0.35, head: 0.096, feet: 0.967 } },
   jeroboam: { src: "/cards/jeroboam.jpg", figure: { cx: 0.46, head: 0.11, feet: 0.965 } },
