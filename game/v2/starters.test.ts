@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { figureOnFace, frameFigure, WHOLE_GROUND, WHOLE_SKY, wholeFrame } from "@/components/cards/framing";
+import { dropOf, type Figure, figureOnFace, frameFigure } from "@/components/cards/framing";
 import { CARD_RARITY } from "@/components/cards/rarity";
 import { TIMELINE, TIMELINE_ERAS } from "@/components/cards/timeline";
 import { translate as t } from "../i18n";
@@ -53,7 +54,7 @@ describe("starter cards", () => {
       expect(MAX_HP[id]).toBeGreaterThanOrEqual(low);
       expect(MAX_HP[id]).toBeLessThanOrEqual(high);
       expect(faces).toContain(`${id}: "${no}"`);
-      expect(existsSync(`public/cards/${id}.jpg`)).toBe(true);
+      expect(existsSync(`public/cards/${id}-square.jpg`)).toBe(true);
       expect(CHARACTER_SKILLS[id].some((k) => tableKind(k) === "faith")).toBe(true);
       const keys = [`char.${id}.name`, `v3.bio.${id}`, ...["title", "flavor", "verse", "ref"].map((f) => `v3.card.${id}.${f}`), ...CHARACTER_SKILLS[id].flatMap((k) => [`v2.skill.${k}.name`, `v2.skill.${k}.desc`])];
       for (const key of keys) {
@@ -67,36 +68,39 @@ describe("starter cards", () => {
     expect(new Set(numbers).size).toBe(numbers.length);
   });
 
-  it("shows the whole figure: head below the top edge, feet above the text", () => {
+  it("has square pictures, with the face near a crossing of the thirds", async () => {
     const faces = readFileSync("components/cards/CharacterCardFace.tsx", "utf8");
     for (const id of ADDED) {
-      const m = faces.match(new RegExp(`${id}: \\{ src: "[^"]+", figure: \\{ cx: ([\\d.]+), head: ([\\d.]+), feet: ([\\d.]+)`))!;
-      const figure = { cx: +m[1], head: +m[2], feet: +m[3], whole: 928 / 1152 };
-      const at = figureOnFace(figure);
-      expect(at.top, id).toBeGreaterThanOrEqual(0.12);
-      expect(at.bottom, id).toBeLessThanOrEqual(0.61);
-      const f = wholeFrame(figure);
-      expect(f.top + f.height, id).toBeGreaterThan(at.bottom); // some ground under the feet
+      const line = faces.match(new RegExp(`${id}: \\{ src: "([^"]+)", figure: (\\{.+\\}) \\},`))!;
+      const { width, height } = await sharp(`public${line[1]}`).metadata();
+      expect([width, height], id).toEqual([1024, 1024]);
+      const figure: Figure = JSON.parse(line[2].replace(/(\w+):/g, '"$1":'));
+      const { x, y } = figure.focus!;
+      const eyes = figureOnFace({ ...figure, cx: x, head: y, feet: y + figure.feet - figure.head }); // the same zoom, measured at the eyes
+      expect(eyes.x, id).toBeCloseTo(figure.focus!.at ?? 1 / 3, 2);
+      expect(eyes.top, id).toBeCloseTo(0.25, 2);
+      // The sky mirrored above a lowered picture shows no upside-down head.
+      expect(dropOf(figure), id).toBeLessThan(figureOnFace(figure).top - dropOf(figure));
     }
-    // The shared framing is untouched.
-    expect(frameFigure({ cx: 0.5, head: 0.12, feet: 0.97 })).toEqual({ objectPosition: "68.3% 50%", transform: "scale(1.118)", transformOrigin: "50% 0%" });
   });
 
-  it("does not repeat the figure where the picture is carried on past its edges", () => {
+  it("draws every head about as large as on the older cards, crouching or standing", () => {
+    // From the top of the head to the chin, measured on each picture. David, Joshua, Boaz and Peter come to 0.13-0.15 of the face.
+    const heads: Record<string, number> = { israelShepherd: 0.097, israelCraftsman: 0.113, israelWarrior: 0.095, mannaGatherer: 0.182, levite: 0.102, hornPriest: 0.1, gideonWarrior: 0.104, hebrewMidwife: 0.12, jerichoSpy: 0.13 };
     const faces = readFileSync("components/cards/CharacterCardFace.tsx", "utf8");
     for (const id of ADDED) {
-      const line = faces.match(new RegExp(`${id}: \\{ src: "[^"]+", figure: \\{([^}]+)\\}`))![1];
-      const read = (key: string) => line.match(new RegExp(`\\b${key}: ([\\d.]+)`))?.[1];
-      const number = (key: string) => (read(key) === undefined ? undefined : Number(read(key)));
-      const cx = number("cx")!, head = number("head")!, feet = number("feet")!;
-      const f = wholeFrame({ cx, head, feet, whole: number("whole") ?? 928 / 1152, at: number("at"), spread: number("spread") });
-      // The mirrored centre-line at the left and the right, well off the face so that no hand or horn reaches back in.
-      expect(f.left - cx * f.width * f.spread, `${id} left`).toBeLessThan(-0.3);
-      expect(f.left + f.width + (1 - cx) * f.width * f.spread, `${id} right`).toBeGreaterThan(1.3);
-      // Above, the mirrored head is off the face; below, the mirrored soles are behind the text.
-      expect(f.top - head * f.height * WHOLE_SKY, `${id} above`).toBeLessThan(0);
-      expect(f.top + f.height + (1 - feet) * f.height * WHOLE_GROUND, `${id} below`).toBeGreaterThan(0.68);
+      const line = faces.match(new RegExp(`${id}: \\{ src: "[^"]+", figure: (\\{.+\\}) \\},`))!;
+      const figure: Figure = JSON.parse(line[1].replace(/(\w+):/g, '"$1":'));
+      const face = figureOnFace(figure);
+      const size = (heads[id] * (face.bottom - face.top)) / (figure.feet - figure.head);
+      expect(size, id).toBeGreaterThan(0.095);
+      expect(size, id).toBeLessThan(0.15);
     }
+  });
+
+  it("leaves the framing of the older cards as it was", () => {
+    expect(frameFigure({ cx: 0.5, head: 0.12, feet: 0.97 })).toEqual({ objectPosition: "68.3% 50%", transform: "scale(1.118)", transformOrigin: "50% 0%" });
+    expect(dropOf({ cx: 0.5, head: 0.02, feet: 0.97 })).toBe(0);
   });
 
   for (const mode of ["team", "personal", "table"] as PoolMode[]) {
