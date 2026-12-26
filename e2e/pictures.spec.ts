@@ -37,7 +37,7 @@ test("the card gallery opens on less than 1 MB of pictures and loads the rest on
   expect(seen.length).toBeGreaterThan(first + (whole ? 150 : 15));
   expect(seen.filter((p) => p.status >= 400 || original.test(p.path))).toEqual([]); // every light copy exists
   // The cards that were passed are gone again: only those near the screen are kept.
-  const kept = await page.locator('img[src*="-thumb.webp"]').evaluateAll((all) => new Set(all.map((img) => img.getAttribute("src"))).size); // a starter card draws its picture more than once
+  const kept = await page.locator('img[src*="-thumb.webp"]').evaluateAll((all) => new Set(all.map((img) => img.getAttribute("src"))).size);
   expect(kept).toBeLessThan(40);
 });
 
