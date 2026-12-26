@@ -88,14 +88,14 @@ const ART: Partial<Record<BaseCharacterId, { src: string; figure: Figure }>> = {
   josephArimathea: { src: "/cards/josephArimathea.jpg", figure: { cx: 0.49, head: 0.12, feet: 0.965 } },
   ananias: { src: "/cards/ananias.jpg", figure: { cx: 0.5, head: 0.15, feet: 0.965 } },
   charioteer: { src: "/cards/charioteer.jpg", figure: { cx: 0.44, head: 0.105, feet: 0.94 } },
-  jezebel: { src: "/cards/jezebel.jpg", figure: { cx: 0.47, head: 0.09, feet: 0.955 } },
+  jezebel: { src: "/cards/jezebel.jpg", figure: { cx: 0.47, head: 0.09, feet: 0.955, lower: true } },
   baalProphet: { src: "/cards/baalProphet.jpg", figure: { cx: 0.42, head: 0.11, feet: 0.965 } },
-  ahab: { src: "/cards/ahab.jpg", figure: { cx: 0.48, head: 0.08, feet: 0.95 } },
+  ahab: { src: "/cards/ahab.jpg", figure: { cx: 0.48, head: 0.08, feet: 0.95, lower: true } },
   nebuchadnezzar: { src: "/cards/nebuchadnezzar.jpg", figure: { cx: 0.45, head: 0.165, feet: 0.955 } },
   delilah: { src: "/cards/delilah.jpg", figure: { cx: 0.45, head: 0.11, feet: 0.965 } },
-  haman: { src: "/cards/haman.jpg", figure: { cx: 0.5, head: 0.09, feet: 0.96 } },
+  haman: { src: "/cards/haman.jpg", figure: { cx: 0.5, head: 0.09, feet: 0.96, lower: true } },
   pharaoh: { src: "/cards/pharaoh.jpg", figure: { cx: 0.5, head: 0.175, feet: 0.965 } },
-  naaman: { src: "/cards/naaman.jpg", figure: { cx: 0.49, head: 0.085, feet: 0.955 } },
+  naaman: { src: "/cards/naaman.jpg", figure: { cx: 0.49, head: 0.085, feet: 0.955, lower: true } },
   maid: { src: "/cards/maid.jpg", figure: { cx: 0.49, head: 0.14, feet: 0.95 } },
   balaam: { src: "/cards/balaam.jpg", figure: { cx: 0.5, head: 0.15, feet: 0.93, size: 0.82 } },
   loisEunice: { src: "/cards/loisEunice.jpg", figure: { cx: 0.48, head: 0.15, feet: 0.95, size: 0.85 } },
@@ -110,7 +110,7 @@ const ART: Partial<Record<BaseCharacterId, { src: string; figure: Figure }>> = {
   sheba: { src: "/cards/sheba.jpg", figure: { cx: 0.48, head: 0.09, feet: 0.955 } },
   mephibosheth: { src: "/cards/mephibosheth.jpg", figure: { cx: 0.46, head: 0.14, feet: 0.95 } },
   uriah: { src: "/cards/uriah.jpg", figure: { cx: 0.45, head: 0.156, feet: 0.952 } },
-  bathsheba: { src: "/cards/bathsheba.jpg", figure: { cx: 0.48, head: 0.09, feet: 0.96 } },
+  bathsheba: { src: "/cards/bathsheba.jpg", figure: { cx: 0.48, head: 0.09, feet: 0.96, lower: true } },
   korah: { src: "/cards/korah.jpg", figure: { cx: 0.5, head: 0.155, feet: 0.955 } },
   achan: { src: "/cards/achan.jpg", figure: { cx: 0.5, head: 0.12, feet: 0.955 } },
   sisera: { src: "/cards/sisera.jpg", figure: { cx: 0.47, head: 0.135, feet: 0.95 } },
@@ -136,14 +136,14 @@ const ART: Partial<Record<BaseCharacterId, { src: string; figure: Figure }>> = {
   canaanite: { src: "/cards/canaanite.jpg", figure: { cx: 0.48, head: 0.122, feet: 0.972 } },
   richRuler: { src: "/cards/richRuler.jpg", figure: { cx: 0.45, head: 0.156, feet: 0.972 } },
   cleopas: { src: "/cards/cleopas.jpg", figure: { cx: 0.42, head: 0.103, feet: 0.962 } },
-  malchus: { src: "/cards/malchus.jpg", figure: { cx: 0.45, head: 0.088, feet: 0.962 } },
+  malchus: { src: "/cards/malchus.jpg", figure: { cx: 0.45, head: 0.088, feet: 0.962, lower: true } },
   jailer: { src: "/cards/jailer.jpg", figure: { cx: 0.47, head: 0.122, feet: 0.962 } },
   rhoda: { src: "/cards/rhoda.jpg", figure: { cx: 0.55, head: 0.161, feet: 0.952 } },
   noahFamily: { src: "/cards/noahFamily.jpg", figure: { cx: 0.5, head: 0.145, feet: 0.915, size: 0.8, gaze: "center" } },
-  terah: { src: "/cards/terah.jpg", figure: { cx: 0.42, head: 0.05, feet: 0.965 } },
+  terah: { src: "/cards/terah.jpg", figure: { cx: 0.42, head: 0.047, feet: 0.965, lower: true } },
   hiramKing: { src: "/cards/hiramKing.jpg", figure: { cx: 0.32, head: 0.103, feet: 0.952 } },
   hiramSmith: { src: "/cards/hiramSmith.jpg", figure: { cx: 0.44, head: 0.034, feet: 0.957, focus: { x: 0.487, y: 0.125, at: 0.38 } } },
-  artaxerxes: { src: "/cards/artaxerxes.jpg", figure: { cx: 0.47, head: 0.066, feet: 0.952, gaze: "center" } },
+  artaxerxes: { src: "/cards/artaxerxes.jpg", figure: { cx: 0.47, head: 0.066, feet: 0.952, gaze: "center", lower: true } },
   sanballat: { src: "/cards/sanballat.jpg", figure: { cx: 0.35, head: 0.096, feet: 0.967 } },
   jeroboam: { src: "/cards/jeroboam.jpg", figure: { cx: 0.46, head: 0.11, feet: 0.965 } },
   rehoboam: { src: "/cards/rehoboam.jpg", figure: { cx: 0.36, head: 0.105, feet: 0.965 } },
@@ -153,10 +153,10 @@ const ART: Partial<Record<BaseCharacterId, { src: string; figure: Figure }>> = {
   ninevehKing: { src: "/cards/ninevehKing.jpg", figure: { cx: 0.42, head: 0.18, feet: 0.955, gaze: "center" } },
   shipmaster: { src: "/cards/shipmaster.jpg", figure: { cx: 0.47, head: 0.135, feet: 0.955 } },
   jesusInfant: { src: "/cards/jesusInfant.jpg", figure: { cx: 0.47, head: 0.2, feet: 0.93, gaze: "center" } },
-  jesusChild: { src: "/cards/jesusChild.jpg", figure: { cx: 0.49, head: 0.06, feet: 0.962, size: 0.9 } },
+  jesusChild: { src: "/cards/jesusChild.jpg", figure: { cx: 0.49, head: 0.06, feet: 0.962, size: 0.9, lower: true } },
   templeTeachers: { src: "/cards/templeTeachers.jpg", figure: { cx: 0.5, head: 0.115, feet: 0.94, size: 0.8, gaze: "center" } },
   chiefPriests: { src: "/cards/chiefPriests.jpg", figure: { cx: 0.5, head: 0.17, feet: 0.94, size: 0.8, gaze: "center" } },
-  augustus: { src: "/cards/augustus.jpg", figure: { cx: 0.47, head: 0.083, feet: 0.942, gaze: "left" } },
+  augustus: { src: "/cards/augustus.jpg", figure: { cx: 0.47, head: 0.083, feet: 0.942, gaze: "left", lower: true } },
   galileeWomen: { src: "/cards/galileeWomen.jpg", figure: { cx: 0.57, head: 0.175, feet: 0.9, size: 0.8, gaze: "center" } },
   legionFreed: { src: "/cards/legionFreed.jpg", figure: { cx: 0.52, head: 0.18, feet: 0.965 } },
   prodigal: { src: "/cards/prodigal.jpg", figure: { cx: 0.42, head: 0.145, feet: 0.94 } },
@@ -207,7 +207,7 @@ const ART: Partial<Record<BaseCharacterId, { src: string; figure: Figure }>> = {
   johnMark: { src: "/cards/john-mark.jpg", figure: { cx: 0.46, head: 0.195, feet: 0.957 } },
   luke: { src: "/cards/luke.jpg", figure: { cx: 0.47, head: 0.146, feet: 0.957 } },
   phoebe: { src: "/cards/phoebe.jpg", figure: { cx: 0.45, head: 0.164, feet: 0.967 } },
-  apollos: { src: "/cards/apollos-v2.jpg", figure: { cx: 0.47, head: 0.04, feet: 0.98 } },
+  apollos: { src: "/cards/apollos-v2.jpg", figure: { cx: 0.47, head: 0.04, feet: 0.98, lower: true } },
   cornelius: { src: "/cards/cornelius.jpg", figure: { cx: 0.47, head: 0.156, feet: 0.967 } },
   dorcas: { src: "/cards/dorcas.jpg", figure: { cx: 0.5, head: 0.168, feet: 0.977 } },
   aquila: { src: "/cards/aquila.jpg", figure: { cx: 0.5, head: 0.186, feet: 0.977 } },
@@ -263,7 +263,7 @@ const ART: Partial<Record<BaseCharacterId, { src: string; figure: Figure }>> = {
   rahab: { src: "/cards/rahab.jpg", figure: { cx: 0.47, head: 0.145, feet: 0.947 } },
   joshua: { src: "/cards/joshua.jpg", figure: { cx: 0.47, head: 0.107, feet: 0.967 } },
   mosesSinai: { src: "/cards/moses-sinai.jpg", figure: { cx: 0.49, head: 0.132, feet: 0.957 } },
-  aaron: { src: "/cards/aaron.jpg", figure: { cx: 0.49, head: 0.062, feet: 0.967 } },
+  aaron: { src: "/cards/aaron.jpg", figure: { cx: 0.49, head: 0.062, feet: 0.967, lower: true } },
   moses: { src: "/cards/moses.jpg", figure: { cx: 0.5, head: 0.117, feet: 0.962 } },
   joseph: { src: "/cards/joseph.jpg", figure: { cx: 0.5, head: 0.112, feet: 0.962 } },
   jacob: { src: "/cards/jacob.jpg", figure: { cx: 0.49, head: 0.142, feet: 0.947 } },
@@ -468,8 +468,8 @@ function DroppedArt({ src, alt, figure }: { src: string; alt: string; figure: Fi
   const ground = groundOf(figure);
   return (
     <div className="absolute inset-0" style={{ transform: `translateY(${dropOf(figure) * 100}%)` }}>
-      {/* A hair lower than the picture's edge, so no line shows between the two. */}
-      <div aria-hidden className="absolute inset-x-0 bottom-[99.8%] h-full" style={{ transform: `scaleY(${-stretch})`, transformOrigin: `50% ${100 / (1 + stretch)}%` }}>
+      {/* Reaches 1% under the picture: with less than a whole pixel on a small card, the frame shows through as a line. */}
+      <div aria-hidden className="absolute inset-x-0 bottom-[99%] h-full" style={{ transform: `scaleY(${-stretch})`, transformOrigin: `50% ${100 / (1 + stretch)}%` }}>
         <CardPicture src={src} alt="" style={frameFigure(figure)} />
       </div>
       {/* Under a picture made smaller, its own ground goes on behind the card's text. */}

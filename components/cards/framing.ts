@@ -20,6 +20,11 @@ export interface Figure {
    * gaze, instead of on the shared target. at: another place across the card, when a third would push what the figure holds off it.
    */
   focus?: { x: number; y: number; at?: number };
+  /**
+   * For a picture with too little sky above the head: zooming alone leaves the head up beside the name and HP. The
+   * picture is moved down until the head is where the others' are, and its own sky is mirrored into the gap.
+   */
+  lower?: true;
 }
 
 /** The card face is taller than wide; a square picture filling its height is this many face-widths wide. */
@@ -40,7 +45,7 @@ const FOCUS_AT = 0.25;
 const widthAt = (scale: number) => Math.max(1, 1 / scale);
 
 /** The zoom, the crop and how far the picture is moved down, which frameFigure and figureOnFace share. */
-function place({ cx, head, feet, size = 1, gaze = "right", focus }: Figure) {
+function place({ cx, head, feet, size = 1, gaze = "right", focus, lower }: Figure) {
   // Zoom so the figure reaches the target height. Never below 1, so the picture always covers the face; but someone who
   // crouches is short from head to feet and drawn large, and with a focus may be made smaller, down to the face's width.
   const scale = Math.max(focus ? 0.72 : 1, (FIGURE_HEIGHT * size) / (feet - head));
@@ -58,7 +63,8 @@ function place({ cx, head, feet, size = 1, gaze = "right", focus }: Figure) {
   const x = clamp((IMAGE_WIDTH * cx - target) / (IMAGE_WIDTH - 1), 0, 1);
   // Vertical zoom origin that puts the head at the target; kept inside the face so no gap opens at the top.
   const oy = scale > 1 ? clamp((headAt - head * scale) / (1 - scale), 0, 1) : 0.5;
-  return { scale, x, oy, drop: 0 };
+  const top = oy + (head - oy) * scale;
+  return { scale, x, oy, drop: lower ? Math.max(0, headAt - top) : 0 };
 }
 
 /** How far the picture is moved down (fraction of the face) to bring the face to its place; its own sky is mirrored into the gap. */
