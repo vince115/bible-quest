@@ -15,6 +15,8 @@ export interface Figure {
   size?: number;
   /** Where the figure looks: it is placed off the middle, leaving room there. "center" (facing the viewer) keeps it in the middle. */
   gaze?: "left" | "right" | "center";
+  /** Moves the picture down by this share of the face, for a head too close to the picture's top edge to reach the target. The sky above it is mirrored into the gap. */
+  drop?: number;
 }
 
 /** The card face is taller than wide; a square picture filling its height is this many face-widths wide. */
@@ -48,7 +50,7 @@ export function frameFigure({ cx, head, feet, size = 1, gaze = "right" }: Figure
 
 /** Where the figure ends up on the card face (fractions of the face): its centre-line, head and feet. */
 export function figureOnFace(figure: Figure): { x: number; top: number; bottom: number } {
-  const { cx, head, feet, size = 1, gaze = "right" } = figure;
+  const { cx, head, feet, size = 1, gaze = "right", drop = 0 } = figure;
   const scale = Math.max(1, (FIGURE_HEIGHT * size) / (feet - head));
   const headAt = HEAD_AT - (size - 1) * FIGURE_HEIGHT * 0.3;
   const target = gaze === "center" ? 0.5 : gaze === "right" ? 0.5 - LEAD : 0.5 + LEAD;
@@ -57,5 +59,5 @@ export function figureOnFace(figure: Figure): { x: number; top: number; bottom: 
   // object-fit: cover puts the square picture's left edge x·(width−1) face-widths off the face; then the zoom.
   const faceX = IMAGE_WIDTH * cx - x * (IMAGE_WIDTH - 1);
   const zoom = (v: number, origin: number) => origin + (v - origin) * scale;
-  return { x: zoom(faceX, 0.5), top: zoom(head, oy), bottom: zoom(feet, oy) };
+  return { x: zoom(faceX, 0.5), top: zoom(head, oy) + drop, bottom: zoom(feet, oy) + drop };
 }

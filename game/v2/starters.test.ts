@@ -71,10 +71,10 @@ describe("starter cards", () => {
   it("has square pictures, framed like every other card", async () => {
     const faces = readFileSync("components/cards/CharacterCardFace.tsx", "utf8");
     for (const id of ADDED) {
-      const [, src, cx, head, feet, size] = faces.match(new RegExp(`${id}: \\{ src: "([^"]+)", figure: \\{ cx: ([\\d.]+), head: ([\\d.]+), feet: ([\\d.]+)(?:, size: ([\\d.]+))? \\}`))!;
+      const [, src, cx, head, feet, size, drop] = faces.match(new RegExp(`${id}: \\{ src: "([^"]+)", figure: \\{ cx: ([\\d.]+), head: ([\\d.]+), feet: ([\\d.]+)(?:, size: ([\\d.]+))?(?:, drop: ([\\d.]+))? \\}`))!;
       const { width, height } = await sharp(`public${src}`).metadata();
       expect([width, height], id).toEqual([1024, 1024]);
-      const at = figureOnFace({ cx: +cx, head: +head, feet: +feet, size: size ? +size : undefined });
+      const at = figureOnFace({ cx: +cx, head: +head, feet: +feet, size: size ? +size : undefined, drop: drop ? +drop : undefined });
       expect(at.x, id).toBeCloseTo(0.42, 1);
       expect(at.top, id).toBeGreaterThan(0.1);
       expect(at.top, id).toBeLessThan(0.25);

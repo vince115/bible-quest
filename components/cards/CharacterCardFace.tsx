@@ -36,7 +36,7 @@ const ART: Partial<Record<BaseCharacterId, { src: string; figure: Figure }>> = {
   levite: { src: "/cards/levite-square.jpg", figure: { cx: 0.48, head: 0.107, feet: 0.952 } },
   hornPriest: { src: "/cards/hornPriest-square.jpg", figure: { cx: 0.43, head: 0.16, feet: 0.933, size: 0.88 } },
   gideonWarrior: { src: "/cards/gideonWarrior-square.jpg", figure: { cx: 0.485, head: 0.137, feet: 0.938 } },
-  hebrewMidwife: { src: "/cards/hebrewMidwife-square.jpg", figure: { cx: 0.485, head: 0.096, feet: 0.957 } },
+  hebrewMidwife: { src: "/cards/hebrewMidwife-square.jpg", figure: { cx: 0.485, head: 0.096, feet: 0.957, drop: 0.055 } },
   jerichoSpy: { src: "/cards/jerichoSpy-square.jpg", figure: { cx: 0.36, head: 0.207, feet: 0.855, size: 0.75 } },
   hosea: { src: "/cards/hosea.jpg", figure: { cx: 0.5, head: 0.12, feet: 0.97 } },
   joel: { src: "/cards/joel.jpg", figure: { cx: 0.5, head: 0.11, feet: 0.92 } },
@@ -442,6 +442,19 @@ function Body({ id, compact, rarity }: { id: CharacterId; compact?: boolean; rar
 const PARALLAX_ZOOM = 1.08;
 const shift = (k: number) => `translate(calc((50% - var(--px, 50%)) * ${k}), calc((50% - var(--py, 50%)) * ${k * 0.75})) scale(${PARALLAX_ZOOM})`;
 
+/** A picture moved down on the face (see Figure.drop), with its own sky mirrored above it. */
+function DroppedArt({ src, alt, figure }: { src: string; alt: string; figure: Figure }) {
+  return (
+    <div className="absolute inset-0" style={{ transform: `translateY(${(figure.drop ?? 0) * 100}%)` }}>
+      {/* A hair lower than the picture's edge, so no line shows between the two. */}
+      <div aria-hidden className="absolute inset-x-0 bottom-[99.8%] h-full" style={{ transform: "scaleY(-1)" }}>
+        <CardPicture src={src} alt="" style={frameFigure(figure)} />
+      </div>
+      <CardPicture src={src} alt={alt} style={frameFigure(figure)} />
+    </div>
+  );
+}
+
 function ParallaxArt({ src, alt, figure }: { src: string; alt: string; figure: Figure }) {
   const f = figureOnFace(figure);
   const cut = `radial-gradient(ellipse 21% ${((f.bottom - f.top) / 2) * 115}% at ${f.x * 100}% ${((f.top + f.bottom) / 2) * 100}%, #000 0 68%, transparent 100%)`;
@@ -483,6 +496,8 @@ export function CharacterCardFace({ id: shown, ornament, rarity: printed }: { id
           {/* Only UR gets the 2.5D parallax; the rest show the picture flat. */}
           {rarity === "UR" || rarity === "GR" ? (
             <ParallaxArt src={art.src} alt={t(`char.${id}.name`)} figure={art.figure} />
+          ) : art.figure.drop ? (
+            <DroppedArt src={art.src} alt={t(`char.${id}.name`)} figure={art.figure} />
           ) : (
             <CardPicture src={art.src} alt={t(`char.${id}.name`)} style={frameFigure(art.figure)} />
           )}
